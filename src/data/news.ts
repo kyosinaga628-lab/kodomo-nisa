@@ -15,6 +15,15 @@ export interface NewsItem {
 
 export const newsItems: NewsItem[] = [
     {
+        id: 40,
+        date: "2026.12.02",
+        category: "金融庁",
+        title: "NISA口座の利用状況に関する調査結果（令和８年６月末時点）について更新しました。",
+        excerpt: "ＮＩＳＡ利用状況調査（令和８年６月末基準）の結果を公表しました。",
+        href: "https://www.fsa.go.jp/policy/nisa/20261002.html",
+        isExternal: true,
+    },
+    {
         id: 39,
         date: "2026.11.20",
         category: "金融庁",
