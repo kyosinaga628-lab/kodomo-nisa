@@ -1,9 +1,9 @@
 {
-  "updated": "2026年12月11日 19:13",
-  "updated_iso": "2026-12-11T19:13:33+09:00",
+  "updated": "2026年12月12日 00:54",
+  "updated_iso": "2026-12-12T00:54:40+09:00",
   "next_update": "12月14日 12:00",
   "overall": {
-    "score": 38.7,
+    "score": 25.4,
     "label": "恐怖",
     "previous_close": 4.9,
     "week_ago": 4.6,
@@ -17,9 +17,9 @@
       "change_pct": 0.77
     },
     "topix": {
-      "value": 409.8,
-      "change": 3.2,
-      "change_pct": 0.79
+      "value": 396.9,
+      "change": -12.9,
+      "change_pct": -3.15
     }
   },
   "indicators": [
@@ -804,29 +804,29 @@
       "id": "strength",
       "name": "株価の強さ",
       "name_en": "Stock Price Strength",
-      "score": 56.7,
-      "label": "貪欲",
+      "score": 53.3,
+      "label": "中立",
       "description": "東証主要銘柄の52週高値・安値近辺にある銘柄数の比率を分析します。高値圏の銘柄が多いほど貪欲、安値圏が多いほど恐怖を示します。",
       "chart": {},
       "detail": {
-        "highs": 4,
+        "highs": 2,
         "lows": 0,
         "total": 30,
-        "ratio": 0.133
+        "ratio": 0.067
       }
     },
     {
       "id": "breadth",
       "name": "騰落レシオ",
       "name_en": "Stock Price Breadth",
-      "score": 70.0,
-      "label": "貪欲",
+      "score": 10.0,
+      "label": "極度の恐怖",
       "description": "上昇銘柄数と下落銘柄数の比率（騰落レシオ）を分析します。上昇銘柄が多いほど市場全体に買いが広がっていることを示します。",
       "chart": {},
       "detail": {
-        "advances": 21,
-        "declines": 9,
-        "ratio": 0.7
+        "advances": 3,
+        "declines": 27,
+        "ratio": 0.1
       }
     },
     {
@@ -1484,28 +1484,28 @@
       "id": "safe_haven",
       "name": "安全資産需要",
       "name_en": "Safe Haven Demand",
-      "score": 20.7,
+      "score": 0,
       "label": "極度の恐怖",
       "description": "日本国債と株式の直近20日間のリターンを比較します。国債のリターンが株式を上回る場合、投資家がリスク資産から安全資産へ逃避していることを示します。",
       "chart": {},
       "detail": {
-        "bond_20d_return": 1.23,
-        "stock_20d_return": -2.43,
-        "diff": -3.66
+        "bond_20d_return": 1.68,
+        "stock_20d_return": -5.32,
+        "diff": -7.0
       }
     },
     {
       "id": "junk_bond",
       "name": "社債需要",
       "name_en": "Junk Bond Demand",
-      "score": 42.1,
+      "score": 32.6,
       "label": "恐怖",
       "description": "社債と安全資産のリターン差を分析します。社債が好調な場合はリスク選好（貪欲）、不調な場合はリスク回避（恐怖）を示します。",
       "chart": {},
       "detail": {
-        "hy_20d_return": 0.44,
-        "safe_20d_return": 1.23,
-        "diff": -0.79
+        "hy_20d_return": -0.06,
+        "safe_20d_return": 1.68,
+        "diff": -1.74
       }
     }
   ],
