@@ -15,6 +15,15 @@ export interface NewsItem {
 
 export const newsItems: NewsItem[] = [
     {
+        id: 41,
+        date: "2026.12.14",
+        category: "金融庁",
+        title: "金融経済教育イベント「ワニーサと学ぶ 未来のためのお金の教室 in宮崎」の開催について公表しました。",
+        excerpt: "金融経済教育イベント「ワニーサと学ぶ 未来のためのお金の教室 in宮崎」の開催について公表しました。詳しくは特設サイトをご覧ください。",
+        href: "https://www.fsa.go.jp/news/r8/sonota/20261214/20261214.html",
+        isExternal: true,
+    },
+    {
         id: 40,
         date: "2026.12.02",
         category: "金融庁",
