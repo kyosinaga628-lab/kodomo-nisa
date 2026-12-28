@@ -15,6 +15,15 @@ export interface NewsItem {
 
 export const newsItems: NewsItem[] = [
     {
+        id: 42,
+        date: "2026.12.25",
+        category: "財務省",
+        title: "税制改正の概要",
+        excerpt: "財務省の公式発表です。詳細はリンク先をご確認ください。",
+        href: "https://www.mof.go.jp/tax_policy/tax_reform/outline/index.html",
+        isExternal: true,
+    },
+    {
         id: 41,
         date: "2026.12.14",
         category: "金融庁",
