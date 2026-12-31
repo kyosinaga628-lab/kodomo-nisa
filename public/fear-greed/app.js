@@ -47,7 +47,7 @@
         $('hero').style.setProperty('--tint', `var(--t${level})`);
         $('hero-face').innerHTML = face(score);
         $('logo-face').innerHTML = face(score);
-        $('headline').textContent = `日本の株式市場は、${LEVELS[level].headline}`;
+        $('headline').innerHTML = `<span>日本の株式市場は、</span><span>${LEVELS[level].headline}</span>`;
         $('score').textContent = score.toFixed(1);
         $('score-label').textContent = LEVELS[level].name;
         $('scale').innerHTML = [25, 20, 10, 20, 25].map((width, i) => `<i style="width:${width}%;--c:var(--l${i})"></i>`).join('')
@@ -76,7 +76,7 @@
     /* 折れ線。lines: [{ values, color, dash }]、onPick(i) で指した日を返す */
     function lineChart(svg, dates, lines, { min, max, ticks, bands, onPick }) {
         let picked = dates.length - 1;
-        const pad = { left: 6, right: 44, top: 8, bottom: 28 };
+        const pad = { left: 6, right: 14 + 8 * Math.max(...ticks.map(t => num(t).length)), top: 8, bottom: 28 };
         function draw() {
             const width = svg.clientWidth, height = svg.clientHeight;
             if (!width) return;

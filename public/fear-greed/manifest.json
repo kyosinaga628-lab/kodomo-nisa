@@ -4,11 +4,11 @@
   "description": "日本市場のFear & Greed Index（恐怖と貪欲指数）。7つの指標で投資家心理を可視化。",
   "start_url": "/",
   "display": "standalone",
-  "theme_color": "#1a1a2e",
+  "theme_color": "#ffffff",
   "background_color": "#ffffff",
   "icons": [
     {
-      "src": "favicon.png",
+      "src": "favicon.png?v=2",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any maskable"
