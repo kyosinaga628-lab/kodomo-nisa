@@ -123,6 +123,7 @@ details[open] .sign::before, .faq details[open] summary::after, .method details[
 .method details { max-width: 46em; margin-top: 20px; border-block: 1px solid var(--line); }
 .method summary { display: flex; justify-content: space-between; align-items: center; min-height: 56px; font-weight: 500; }
 .method details p { margin-bottom: 18px; }
+.method .note + ul { margin-top: 10px; }
 .method ul { padding-left: 1.3em; }
 .method li + li, .log p + p { margin-top: 12px; }
 .method .chart { margin-top: 14px; }
