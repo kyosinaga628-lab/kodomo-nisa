@@ -93,7 +93,14 @@
                 + `<text x="${plotRight + 10}" y="${y(t) + 4.5}">${num(t)}</text>`).join('');
             let month = dates[0].slice(0, 7), labelEnd = -60;
             const minGap = dates.length > 120 ? 74 : 52;
+            // 1ヶ月の表示では月の変わり目がほとんど入らないので、5取引日ごとに日付を出す
+            const short = dates.length <= 31;
             dates.forEach((date, i) => {
+                if (short) {
+                    if (i % 5 || x(i) > plotRight - 40) return;
+                    out += `<text x="${x(i)}" y="${height - 7}">${day(date)}</text>`;
+                    return;
+                }
                 if (date.slice(0, 7) === month) return;
                 month = date.slice(0, 7);
                 if (x(i) - labelEnd < minGap || x(i) > plotRight - 26) return;
