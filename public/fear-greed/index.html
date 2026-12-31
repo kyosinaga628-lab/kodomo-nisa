@@ -1,6 +1,5 @@
 <!DOCTYPE html>
 <html lang="ja">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -9,251 +8,124 @@
     <meta property="og:title" content="Fear & Greed Index 日本版">
     <meta property="og:description" content="日本市場の恐怖と貪欲指数。7つの指標で投資家心理を可視化。">
     <meta property="og:type" content="website">
-    <meta property="og:image" content="/fear-greed/ogp.png">
+    <meta property="og:image" content="https://www.kodomo-nisa.jp/fear-greed/ogp.png?v=3">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="Fear & Greed Index 日本版">
     <meta name="twitter:description" content="日本市場の恐怖と貪欲指数。7つの指標で投資家心理を可視化。">
-    <meta name="twitter:image" content="/fear-greed/ogp.png">
-    <meta name="theme-color" content="#1a1a2e">
-    <link rel="icon" type="image/png" href="/fear-greed/favicon.png">
-    <link rel="apple-touch-icon" href="/fear-greed/favicon.png">
+    <meta name="twitter:image" content="https://www.kodomo-nisa.jp/fear-greed/ogp.png?v=3">
+    <meta name="theme-color" content="#ffffff">
+    <link rel="icon" type="image/png" href="/fear-greed/favicon.png?v=3">
+    <link rel="apple-touch-icon" href="/fear-greed/favicon.png?v=3">
     <link rel="manifest" href="/fear-greed/manifest.json">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link
-        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Noto+Sans+JP:wght@300;400;500;600;700;800;900&display=swap"
-        rel="stylesheet">
-    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;500;600&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap">
     <link rel="stylesheet" href="/fear-greed/style.css">
 </head>
-
 <body>
-    <!-- ヘッダー -->
-    <header class="header" id="header">
-        <div class="header-inner">
-            <div class="logo">
-                <span class="logo-text">Fear & Greed Index <span class="logo-jp">日本版</span></span>
-            </div>
-            <div class="ticker-bar" id="ticker-bar">
-                <div class="ticker-item" id="ticker-nikkei">
-                    <span class="ticker-name">日経225</span>
-                    <span class="ticker-value" id="nikkei-value">--</span>
-                    <span class="ticker-change" id="nikkei-change">--</span>
-                </div>
-                <div class="ticker-divider"></div>
-                <div class="ticker-item" id="ticker-topix">
-                    <span class="ticker-name">TOPIX連動ETF</span>
-                    <span class="ticker-value" id="topix-value">--</span>
-                    <span class="ticker-change" id="topix-change">--</span>
-                </div>
-            </div>
-        </div>
+    <header class="site-header">
+        <a class="logo" href="#top"><span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>Fear &amp; Greed Index 日本版</a>
+        <nav aria-label="ページ内">
+            <a href="#timeline">推移</a>
+            <a href="#indicators">7つの指標</a>
+            <a href="#guide">見方</a>
+            <a href="#faq">質問</a>
+        </nav>
     </header>
 
-    <!-- メインコンテンツ -->
-    <main class="main">
-        <!-- Hero Section -->
-        <section class="hero" id="hero">
-            <div class="hero-inner">
-                <div class="hero-left">
-                    <h1 class="hero-title">Fear & Greed Index</h1>
-                    <div class="gauge-container">
-                        <canvas id="gauge-canvas" width="400" height="250"></canvas>
-                        <div class="gauge-info">
-                            <div class="gauge-label" id="gauge-label">読み込み中...</div>
-                            <div class="gauge-score" id="gauge-score">--</div>
-                        </div>
-                    </div>
-                    <p class="last-updated">最終更新: <time id="last-updated" datetime="">--</time>（日本時間）</p>
-                    <p class="next-updated"><span id="score-basis"></span></p>
-                    <p class="next-updated">平日に2回、自動で更新（時刻は前後します）</p>
+    <main id="top">
+        <section class="hero">
+            <div class="wrap hero-grid">
+                <div>
+                    <h1>Fear &amp; Greed Index 日本版</h1>
+                    <p class="headline" id="headline">読み込んでいます</p>
+                    <p class="updated"><span id="basis"></span><span>更新 <time id="updated">--</time>（日本時間）</span></p>
                 </div>
-                <div class="hero-right">
-                    <div class="hero-description">
-                        <p id="gauge-description">日本市場の投資家心理を7つの指標で測定します。</p>
-                    </div>
-                    <div class="score-history">
-                        <div class="score-history-item" id="history-prev">
-                            <span class="score-history-period">前の取引日<span id="date-prev"></span></span>
-                            <div class="score-history-row">
-                                <span class="score-history-value" id="score-prev">--</span>
-                                <span class="score-history-label" id="label-prev">--</span>
-                            </div>
-                        </div>
-                        <div class="score-history-item" id="history-week">
-                            <span class="score-history-period">1週間前<span id="date-week"></span></span>
-                            <div class="score-history-row">
-                                <span class="score-history-value" id="score-week">--</span>
-                                <span class="score-history-label" id="label-week">--</span>
-                            </div>
-                        </div>
-                        <div class="score-history-item" id="history-month">
-                            <span class="score-history-period">1ヶ月前<span id="date-month"></span></span>
-                            <div class="score-history-row">
-                                <span class="score-history-value" id="score-month">--</span>
-                                <span class="score-history-label" id="label-month">--</span>
-                            </div>
-                        </div>
-                        <div class="score-history-item" id="history-year" hidden>
-                            <span class="score-history-period">1年前<span id="date-year"></span></span>
-                            <div class="score-history-row">
-                                <span class="score-history-value" id="score-year">--</span>
-                                <span class="score-history-label" id="label-year">--</span>
-                            </div>
-                        </div>
-                    </div>
+                <div>
+                    <p class="score"><span id="score">--</span><span class="score-label" id="score-label"></span></p>
+                    <div class="scale" id="scale" aria-hidden="true"></div>
                 </div>
+            </div>
+            <div class="stripes" id="stripes" role="img" aria-label="2026年2月16日からの毎日のスコアを、1日1本の色の帯で並べた図"></div>
+            <div class="wrap stripes-foot">
+                <p>1本が1取引日。青いほど恐怖、赤いほど貪欲です。</p>
+                <p id="stripe-readout"></p>
             </div>
         </section>
 
-        <!-- タブ切替 -->
-        <div class="tabs-container">
-            <div class="tabs">
-                <button class="tab active" data-tab="overview" id="tab-overview">概要</button>
-                <button class="tab" data-tab="timeline" id="tab-timeline">タイムライン</button>
-            </div>
-        </div>
-
-        <!-- 概要タブ -->
-        <section class="tab-content active" id="content-overview">
-            <div class="container">
-                <!-- Fear & Greed Indicators -->
-                <h2 class="section-title">Fear & Greed Indicators</h2>
-
-                <!-- 7指標 -->
-                <div class="indicators" id="indicators">
-                    <!-- JS で生成 -->
-                </div>
-            </div>
+        <section class="wrap" aria-label="これまでのスコアと市場の値">
+            <dl class="past" id="past"></dl>
         </section>
 
-        <!-- タイムラインタブ -->
-        <section class="tab-content" id="content-timeline">
-            <div class="container">
-                <div class="timeline-chart-container">
-                    <h2 class="section-title">Fear & Greed Index の推移</h2>
-                    <p class="section-note">2026年2月16日から、実際に出してきたスコアの記録です。記録のない日は除いています。</p>
-                    <div class="chart-wrapper">
-                        <canvas id="timeline-chart"></canvas>
-                    </div>
-                </div>
+        <section class="wrap" id="timeline">
+            <div class="section-head">
+                <h2>スコアの推移</h2>
+                <div class="ranges" id="ranges" role="group" aria-label="表示する期間"></div>
             </div>
+            <p class="readout" id="readout" aria-live="off"></p>
+            <svg class="chart" id="history-chart" role="img" aria-label="2026年2月16日からのスコアの推移"></svg>
+            <p class="note">2026年2月16日から、実際に出してきたスコアの記録です。記録のない日は除いています。</p>
         </section>
 
-        <!-- FAQ -->
-        <section class="faq-section" id="faq">
-            <div class="container">
-                <h2 class="section-title">Fear & Greed Index FAQ</h2>
-                <div class="faq-list">
-                    <div class="faq-item">
-                        <button class="faq-question" id="faq-q1" aria-expanded="false" aria-controls="faq-a1">
-                            <span>Fear & Greed Index 日本版とは？</span>
-                            <span class="faq-toggle">+</span>
-                        </button>
-                        <div class="faq-answer" id="faq-a1" role="region" aria-labelledby="faq-q1">
-                            <p>Fear & Greed Index（フィアー アンド グリード インデックス）
-                                日本版は、米国で広く知られる恐怖・貪欲指数の考え方を日本市場に応用した、独自の投資家心理指標です。本サイトは独立した個人プロジェクトであり、CNN等のメディア企業とは一切関係ありません。
-                            </p>
-                            <p>7つの市場指標を分析し、投資家が「恐怖（Fear）」と「貪欲（Greed）」のどちらにより強く動かされているかを 0〜100
-                                のスコアで表します。スコアが低いほど投資家の恐怖が強く、高いほど貪欲であることを示します。</p>
-                        </div>
-                    </div>
-                    <div class="faq-item">
-                        <button class="faq-question" id="faq-q2" aria-expanded="false" aria-controls="faq-a2">
-                            <span>どのように算出されていますか？</span>
-                            <span class="faq-toggle">+</span>
-                        </button>
-                        <div class="faq-answer" id="faq-a2" role="region" aria-labelledby="faq-q2">
-                            <p>以下の7つの指標を個別にスコアリングし、均等加重平均で総合スコアを算出しています：</p>
-                            <ol>
-                                <li><strong>市場モメンタム</strong>：日経225と125日移動平均の乖離率</li>
-                                <li><strong>高値に近い銘柄</strong>：主要30銘柄のうち、過去1年の高値・安値に近い銘柄の数</li>
-                                <li><strong>値上がり銘柄の割合</strong>：主要30銘柄のうち、前日より値上がりした銘柄の割合</li>
-                                <li><strong>短期の値動き</strong>：日経225の直近5日の平均騰落率</li>
-                                <li><strong>値動きの荒さ</strong>：日経225の過去20日間の変動率と、その50日移動平均</li>
-                                <li><strong>安全資産需要</strong>：国内債券ETFと日経225連動ETFの20日リターン比較</li>
-                                <li><strong>米ドル建て社債の強さ</strong>：米ドル建て投資適格社債ETFと国内債券ETFの20日リターン差</li>
-                            </ol>
-                            <p>前の取引日・1週間前・1ヶ月前のスコアは、その日に実際に出した値の記録です。2026年12月30日までは、過去のスコアだけ別の簡易計算で表示していたため、いまの表示と異なります。4と5は、以前「プット・コール比率」「日経VI」と表示していましたが、中身は当時から日経225の値動きです。スコアの計算方法は変えていません。</p>
-                        </div>
-                    </div>
-                    <div class="faq-item">
-                        <button class="faq-question" id="faq-q3" aria-expanded="false" aria-controls="faq-a3">
-                            <span>スコアの読み方は？</span>
-                            <span class="faq-toggle">+</span>
-                        </button>
-                        <div class="faq-answer" id="faq-a3" role="region" aria-labelledby="faq-q3">
-                            <table class="score-table">
-                                <thead>
-                                    <tr>
-                                        <th>スコア範囲</th>
-                                        <th>状態</th>
-                                        <th>意味</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    <tr>
-                                        <td>0〜25</td>
-                                        <td class="extreme-fear">極度の恐怖</td>
-                                        <td>投資家が過度に悲観的。逆張りの買い機会の可能性</td>
-                                    </tr>
-                                    <tr>
-                                        <td>25〜45</td>
-                                        <td class="fear">恐怖</td>
-                                        <td>投資家が慎重。市場に不安感が漂う</td>
-                                    </tr>
-                                    <tr>
-                                        <td>45〜55</td>
-                                        <td class="neutral">中立</td>
-                                        <td>市場心理がバランスしている状態</td>
-                                    </tr>
-                                    <tr>
-                                        <td>55〜75</td>
-                                        <td class="greed">貪欲</td>
-                                        <td>投資家が楽観的。リスク選好が高まる</td>
-                                    </tr>
-                                    <tr>
-                                        <td>75〜100</td>
-                                        <td class="extreme-greed">極度の貪欲</td>
-                                        <td>市場が過熱。調整リスクに注意</td>
-                                    </tr>
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
-                    <div class="faq-item">
-                        <button class="faq-question" id="faq-q4" aria-expanded="false" aria-controls="faq-a4">
-                            <span>データソースについて</span>
-                            <span class="faq-toggle">+</span>
-                        </button>
-                        <div class="faq-answer" id="faq-a4" role="region" aria-labelledby="faq-q4">
-                            <p>本指標は Yahoo Finance API (yfinance) を通じて取得した日本市場のデータを使用しています。主なデータソース：</p>
-                            <ul>
-                                <li>日経225指数 (^N225)</li>
-                                <li>日経225連動ETF (1321.T)、TOPIX連動ETF (1306.T、画面上部の表示のみ)</li>
-                                <li>東証上場主要銘柄30社の株価データ</li>
-                                <li>国内債券ETF (2510.T)</li>
-                                <li>米ドル建て投資適格社債ETF・為替ヘッジあり (1496.T)</li>
-                            </ul>
-                            <p class="disclaimer">※
-                                本指標は情報提供を目的としたものであり、投資助言・勧誘を目的としたものではありません。データの正確性・完全性は保証されません。投資判断はご自身の責任で行ってください。本サイトは独立した個人プロジェクトであり、いかなる金融機関・メディア企業とも関係ありません。
-                            </p>
-                        </div>
-                    </div>
-                </div>
+        <section class="wrap" id="indicators">
+            <h2>スコアをつくる7つの指標</h2>
+            <p class="lead">それぞれを0〜100で採点し、平均したものが上のスコアです。行を開くと、くわしい説明が読めます。</p>
+            <div id="indicator-list"></div>
+        </section>
+
+        <section class="guide" id="guide">
+            <div class="wrap">
+                <h2>スコアの見方</h2>
             </div>
+            <ol class="levels" id="levels"></ol>
+        </section>
+
+        <section class="wrap faq" id="faq">
+            <h2>よくある質問</h2>
+            <details>
+                <summary>Fear &amp; Greed Index 日本版とは？</summary>
+                <p>Fear &amp; Greed Index（フィアー アンド グリード インデックス）日本版は、米国で広く知られる恐怖・貪欲指数の考え方を日本市場に応用した、独自の投資家心理指標です。本サイトは独立した個人プロジェクトであり、CNN等のメディア企業とは一切関係ありません。</p>
+                <p>7つの市場指標を分析し、投資家が「恐怖（Fear）」と「貪欲（Greed）」のどちらにより強く動かされているかを0〜100のスコアで表します。スコアが低いほど投資家の恐怖が強く、高いほど貪欲であることを示します。</p>
+            </details>
+            <details>
+                <summary>どのように算出されていますか？</summary>
+                <p>以下の7つの指標を個別にスコアリングし、均等加重平均で総合スコアを算出しています。</p>
+                <ol>
+                    <li><strong>市場モメンタム</strong>：日経225と125日移動平均の乖離率</li>
+                    <li><strong>高値に近い銘柄</strong>：主要30銘柄のうち、過去1年の高値・安値に近い銘柄の数</li>
+                    <li><strong>値上がり銘柄の割合</strong>：主要30銘柄のうち、前日より値上がりした銘柄の割合</li>
+                    <li><strong>短期の値動き</strong>：日経225の直近5日の平均騰落率</li>
+                    <li><strong>値動きの荒さ</strong>：日経225の過去20日間の変動率と、その50日移動平均</li>
+                    <li><strong>安全資産需要</strong>：国内債券ETFと日経225連動ETFの20日リターン比較</li>
+                    <li><strong>米ドル建て社債の強さ</strong>：米ドル建て投資適格社債ETFと国内債券ETFの20日リターン差</li>
+                </ol>
+                <p>前の取引日・1週間前・1ヶ月前のスコアは、その日に実際に出した値の記録です。2026年12月30日までは、過去のスコアだけ別の簡易計算で表示していたため、いまの表示と異なります。4と5は、以前「プット・コール比率」「日経VI」と表示していましたが、中身は当時から日経225の値動きです。スコアの計算方法は変えていません。</p>
+            </details>
+            <details>
+                <summary>いつ更新されますか？</summary>
+                <p>平日に2回、自動で更新します。時刻は日によって前後します。取引所が休みの日は、直前の取引日の値のままです。</p>
+            </details>
+            <details>
+                <summary>データはどこから取っていますか？</summary>
+                <p>Yahoo Finance API（yfinance）を通じて取得した日本市場のデータを使用しています。主なデータソースは次のとおりです。</p>
+                <ul>
+                    <li>日経225指数 (^N225)</li>
+                    <li>日経225連動ETF (1321.T)、TOPIX連動ETF (1306.T、参考表示のみ)</li>
+                    <li>東証上場主要銘柄30社の株価データ</li>
+                    <li>国内債券ETF (2510.T)</li>
+                    <li>米ドル建て投資適格社債ETF・為替ヘッジあり (1496.T)</li>
+                </ul>
+            </details>
         </section>
     </main>
 
-    <!-- フッター -->
-    <footer class="footer">
-        <div class="container">
-            <p class="footer-text">Fear & Greed Index 日本版 | 日本市場の投資家心理を測定する独自指標</p>
-            <p class="footer-disclaimer">本サイトの情報は情報提供のみを目的としており、投資助言ではありません。データの正確性は保証されません。投資判断は自己責任で行ってください。</p>
+    <footer class="site-footer">
+        <div class="wrap">
+            <p class="footer-name">Fear &amp; Greed Index 日本版</p>
+            <p>本指標は情報提供を目的としたものであり、投資助言・勧誘を目的としたものではありません。データの正確性・完全性は保証されません。投資判断はご自身の責任で行ってください。本サイトは独立した個人プロジェクトであり、いかなる金融機関・メディア企業とも関係ありません。</p>
         </div>
     </footer>
 
     <script src="/fear-greed/app.js"></script>
 </body>
-
 </html>
