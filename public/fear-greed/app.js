@@ -31,6 +31,12 @@
         return `rgb(${[1, 2, 3].map(k => Math.round(low[k] + (high[k] - low[k]) * t)).join(',')})`;
     }
 
+    /* 30銘柄と225銘柄の比較。本体の表示とは別に読み、失敗しても他に影響させない */
+    function renderCheck(check) {
+        lineChart($('check-chart'), check.dates, [{ values: check.n30, color: INK }, { values: check.n225, color: '#c4473b', dash: true }],
+            { min: 0, max: 100, ticks: [0, 25, 50, 75, 100] });
+    }
+
     function renderHero(data) {
         const { score } = data.overall;
         const level = LEVELS[levelOf(score)];
@@ -41,6 +47,9 @@
         $('basis').textContent = `${day(data.trading_day)}の株価で計算`;
         $('updated').textContent = data.updated;
         $('updated').setAttribute('datetime', data.updated_iso);
+        $('fact-day').textContent = day(data.trading_day);
+        $('fact-time').textContent = data.updated;
+        $('fact-days').textContent = `${data.timeline.length}取引日`;
     }
 
     /* 1日1本の色の帯。右端がいちばん新しい日 */
@@ -221,6 +230,10 @@
     }
 
     renderGuide();
+    fetch('/fear-greed/check-225.json')
+        .then(response => response.json())
+        .then(renderCheck)
+        .catch(error => console.error('Error loading check:', error));
     fetch('/fear-greed/data.json')
         .then(response => {
             if (!response.ok) throw new Error(`HTTP ${response.status}`);

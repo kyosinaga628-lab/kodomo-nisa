@@ -124,6 +124,10 @@ replaces the current trading day's row, reads 前の取引日 / 1週間前 / 1�
 runs), it exits without writing, so a green workflow run with no commit is normal. Times are JST. Indicator `id`s
 (`put_call`, `junk_bond`) are kept for history; the displayed names say what is really computed.
 
+The 「スコアの根拠」 section in `index.html` is hand-written: update its formula table, weaknesses and 直した記録 whenever
+the scoring in `scripts/fetch_data.py` changes. `check-225.json` is a one-off comparison (30 vs 225 stocks) up to 2026-12-30
+and is not refreshed by the workflow.
+
 ### Contact form
 
 [src/app/api/contact/route.ts](src/app/api/contact/route.ts) is the only server route. It needs
