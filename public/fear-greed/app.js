@@ -187,13 +187,13 @@
         container.innerHTML = '';
 
         const subtitles = {
-            'market_momentum': '日経225 vs 125日移動平均',
-            'stock_strength': '52週高値・安値近辺の銘柄数',
-            'breadth': '騰落レシオ（上昇 vs 下落銘柄数）',
-            'put_call': '5日平均プット・コール比率',
-            'volatility': '日経VIとその50日移動平均',
-            'safe_haven': '株式 vs 国債の20日リターン差',
-            'junk_bond': '社債 vs 安全資産のリターン差',
+            'momentum': '日経225と125日移動平均の差',
+            'strength': '主要30銘柄のうち、1年の高値・安値に近い数',
+            'breadth': '主要30銘柄、前日との比較',
+            'put_call': '日経225の直近5日の平均騰落率',
+            'volatility': '日経225の20日間の変動率と50日移動平均',
+            'safe_haven': '日経225連動ETFと国内債券ETFの20日リターン差',
+            'junk_bond': '米ドル建て投資適格社債ETFと国内債券ETFの20日リターン差',
         };
 
         indicators.forEach((ind) => {
@@ -211,12 +211,12 @@
                     current: '現在値', ma125: '125日MA', ma50: '50日MA',
                     deviation: '乖離率', highs: '高値圏', lows: '安値圏',
                     total: '対象銘柄', ratio: '比率', advances: '上昇',
-                    declines: '下落', estimated_pc_ratio: '推定P/C',
+                    declines: '下落',
                     avg_5d_return: '5日平均リターン',
-                    bond_20d_return: '国債20日リターン',
+                    bond_20d_return: '国内債券20日リターン',
                     stock_20d_return: '株式20日リターン',
-                    hy_20d_return: '社債20日リターン',
-                    safe_20d_return: '安全資産20日リターン',
+                    corp_20d_return: '社債20日リターン',
+                    safe_20d_return: '国内債券20日リターン',
                     diff: '差分',
                 };
 
@@ -299,10 +299,10 @@
             });
         }
 
-        if (chart.vi) {
+        if (chart.volatility) {
             datasets.push({
-                label: '日経VI',
-                data: chart.vi,
+                label: '20日間の変動率（年率換算、%）',
+                data: chart.volatility,
                 borderColor: '#1a73e8',
                 backgroundColor: 'rgba(26, 115, 232, 0.05)',
                 borderWidth: 1.8,
@@ -506,30 +506,45 @@
             changeEl.className = `ticker-change ${change >= 0 ? 'up' : 'down'}`;
         }
 
-        if (market.topix) {
+        if (market.topix_etf) {
             document.getElementById('topix-value').textContent =
-                market.topix.value.toLocaleString('ja-JP');
+                market.topix_etf.value.toLocaleString('ja-JP');
             const changeEl = document.getElementById('topix-change');
-            const change = market.topix.change;
-            const pct = market.topix.change_pct;
+            const change = market.topix_etf.change;
+            const pct = market.topix_etf.change_pct;
             changeEl.textContent = `${change >= 0 ? '+' : ''}${change.toFixed(2)} (${pct >= 0 ? '+' : ''}${pct}%)`;
             changeEl.className = `ticker-change ${change >= 0 ? 'up' : 'down'}`;
         }
     }
 
+    // '2026-12-30' → '12月30日'
+    function formatDay(isoDate) {
+        const [, month, day] = isoDate.split('-').map(Number);
+        return `${month}月${day}日`;
+    }
+
     function updateScoreHistory(overall) {
         const items = [
-            { key: 'prev', value: overall.previous_close },
-            { key: 'week', value: overall.week_ago },
-            { key: 'month', value: overall.month_ago },
-            { key: 'year', value: overall.year_ago },
+            { key: 'prev', value: overall.previous_close, date: overall.previous_close_date },
+            { key: 'week', value: overall.week_ago, date: overall.week_ago_date },
+            { key: 'month', value: overall.month_ago, date: overall.month_ago_date },
+            { key: 'year', value: overall.year_ago, date: overall.year_ago_date },
         ];
 
         items.forEach(item => {
+            // 記録がない期間は行ごと出さない
+            const rowEl = document.getElementById(`history-${item.key}`);
+            const hasRecord = item.value !== null && item.value !== undefined;
+            if (rowEl) rowEl.hidden = !hasRecord;
+            if (!hasRecord) return;
+
+            const dateEl = document.getElementById(`date-${item.key}`);
+            if (dateEl) dateEl.textContent = `（${formatDay(item.date)}）`;
+
             const valEl = document.getElementById(`score-${item.key}`);
             const labelEl = document.getElementById(`label-${item.key}`);
             if (valEl) {
-                valEl.textContent = item.value;
+                valEl.textContent = item.value.toFixed(1);
                 valEl.className = `score-history-value sentiment-${getSentimentClass(item.value)}`;
             }
             if (labelEl) {
@@ -675,11 +690,9 @@
                 timeEl.setAttribute('datetime', data.updated_iso);
             }
 
-            // Next update display
-            if (data.next_update) {
-                const nextEl = document.getElementById('next-updated');
-                if (nextEl) nextEl.textContent = `次回更新予定: ${data.next_update}`;
-            }
+            // Trading day the score is based on
+            const basisEl = document.getElementById('score-basis');
+            if (basisEl) basisEl.textContent = `${formatDay(data.trading_day)}の株価で計算`;
 
             // Update ticker
             updateTicker(data.market);

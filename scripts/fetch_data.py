@@ -6,7 +6,13 @@ yfinance を用いて日本市場の7指標を取得しスコアリングする�
 
 エラーハンドリング:
 - 各指標は独立して計算。1つが失敗しても他は正常に動作。
-- 既存の data.json がある場合、全指標失敗時はタイムスタンプのみ更新。
+- 日経225が取得できないときは data.json に触れずに終了する。
+- 取得した株価が記録済みの取引日より古いときも data.json を上書きしない。
+
+過去のスコア:
+- data.json の timeline は「実際に出したスコア」の記録。毎回、同じ取引日の行を
+  置き換えるか末尾に足すだけで、過去の行は計算し直さない。
+- 前の取引日・1週間前・1ヶ月前・1年前は、すべてこの記録から引く。
 - ネットワークエラー時はリトライ。
 """
 
@@ -26,6 +32,8 @@ import yfinance as yf
 MAX_RETRIES = 3
 RETRY_DELAY = 5  # 秒
 OUTPUT_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "public", "fear-greed", "data.json")
+JST = datetime.timezone(datetime.timedelta(hours=9))  # 実行環境(GitHub Actions)は UTC
+TIMELINE_BASIS = "recorded"  # timeline が実績の記録であることを示す印
 
 # ============================================================
 # ユーティリティ
@@ -83,15 +91,58 @@ def download_with_retry(ticker, period="1y", **kwargs):
     print(f"    ✗ {ticker}: データ取得に失敗 (最終エラー: {last_error})")
     return None
 
-def load_existing_data():
-    """既存の data.json を読み込む(フォールバック用)"""
-    if os.path.exists(OUTPUT_PATH):
-        try:
-            with open(OUTPUT_PATH, "r", encoding="utf-8") as f:
-                return json.load(f)
-        except Exception:
-            pass
-    return None
+def now_jst():
+    return datetime.datetime.now(JST)
+
+def load_timeline():
+    """記録済みのスコアを data.json から読む。
+
+    読めないまま続けると記録を消してしまうため、ファイルがあるのに
+    読めない・記録の印がない場合は例外で止める。
+    """
+    if not os.path.exists(OUTPUT_PATH):
+        return []
+    with open(OUTPUT_PATH, "r", encoding="utf-8") as f:
+        existing = json.load(f)
+    if existing.get("timeline_basis") != TIMELINE_BASIS:
+        raise RuntimeError("data.json の timeline が実績の記録ではありません")
+    return existing["timeline"]
+
+def upsert_timeline(timeline, entry):
+    """同じ取引日の行を置き換え、なければ足す(日付順)"""
+    rows = [row for row in timeline if row["date"] != entry["date"]]
+    rows.append(entry)
+    return sorted(rows, key=lambda row: row["date"])
+
+def months_before(day, months):
+    index = day.year * 12 + day.month - 1 - months
+    year, month = divmod(index, 12)
+    last_day = (datetime.date(year + (month == 11), (month + 1) % 12 + 1, 1)
+                - datetime.timedelta(days=1)).day
+    return datetime.date(year, month + 1, min(day.day, last_day))
+
+def score_on_or_before(timeline, target, max_gap_days=14):
+    """target 以前でいちばん近い取引日の記録。離れすぎていれば None"""
+    rows = [row for row in timeline if row["date"] <= target.isoformat()]
+    if not rows:
+        return None
+    gap = (target - datetime.date.fromisoformat(rows[-1]["date"])).days
+    return rows[-1] if gap <= max_gap_days else None
+
+def build_history(timeline, trading_day):
+    """画面に出す過去のスコア。記録がない期間は None"""
+    points = {
+        "previous_close": trading_day - datetime.timedelta(days=1),
+        "week_ago": trading_day - datetime.timedelta(days=7),
+        "month_ago": months_before(trading_day, 1),
+        "year_ago": months_before(trading_day, 12),
+    }
+    result = {}
+    for key, target in points.items():
+        row = score_on_or_before(timeline, target)
+        result[key] = row["score"] if row else None
+        result[f"{key}_date"] = row["date"] if row else None
+    return result
 
 # ============================================================
 # 指標 1: 市場モメンタム (日経225 vs 125日移動平均)
@@ -185,7 +236,7 @@ def calc_stock_strength():
     }
 
 # ============================================================
-# 指標 3: 騰落レシオ (Advance/Decline Ratio)
+# 指標 3: 値上がり銘柄の割合 (主要30銘柄、前日比)
 # ============================================================
 
 def calc_breadth():
@@ -225,15 +276,11 @@ def calc_breadth():
     }
 
 # ============================================================
-# 指標 4: プット・コール比率 (推計)
+# 指標 4: 短期の値動き (日経225の直近5日)
 # ============================================================
 
-def calc_put_call(nikkei_close):
-    """
-    日経225オプションのP/C比率の直接APIはないため、
-    ボラティリティと価格変動から推計する。
-    直近5日の下落幅が大きいほど恐怖(P/C高い)と推定。
-    """
+def calc_short_term(nikkei_close):
+    """直近5日の日経225の平均騰落率。オプションのデータは使っていない。"""
     close = nikkei_close
     if len(close) < 6:
         return None, {}, {}
@@ -248,34 +295,24 @@ def calc_put_call(nikkei_close):
         return None, {}, {}
 
     avg_ret = np.mean(returns_5d)
-    # 大きな下落 → P/C高い → 恐怖, 大きな上昇 → P/C低い → 貪欲
+    # 下落 → 恐怖, 上昇 → 貪欲
     score = clamp(50 + avg_ret * 2000)
 
-    estimated_pc = round(1.0 - avg_ret * 20, 2)
-
     return round(score, 1), {}, {
-        "estimated_pc_ratio": estimated_pc,
-        "avg_5d_return": round(avg_ret * 100, 3)
+        "avg_5d_return": round(float(avg_ret) * 100, 3)
     }
 
 # ============================================================
-# 指標 5: 市場ボラティリティ (日経VI)
+# 指標 5: 値動きの荒さ (日経225の20日間の変動率)
 # ============================================================
 
 def calc_volatility():
-    vi_data = download_with_retry("^JNV", period="1y")
-
-    if vi_data is not None and not vi_data.empty:
-        close = get_close(vi_data)
-    else:
-        # フォールバック: 日経225のボラティリティを計算
-        print("    ℹ 日経VI直接取得不可。日経225ボラティリティで代替。")
-        nk = download_with_retry("^N225", period="1y")
-        if nk is None:
-            return None, {}, {}
-        close_nk = get_close(nk)
-        vol = close_nk.pct_change().rolling(20).std() * np.sqrt(252) * 100
-        close = vol.dropna()
+    # 日経VIは取得できないため、日経225の過去の値動きから計算する
+    nk = download_with_retry("^N225", period="1y")
+    if nk is None:
+        return None, {}, {}
+    vol = get_close(nk).pct_change().rolling(20).std() * np.sqrt(252) * 100
+    close = vol.dropna()
 
     if len(close) < 51:
         return None, {}, {}
@@ -284,17 +321,17 @@ def calc_volatility():
     current = float(close.iloc[-1])
     ma_val = float(ma50.iloc[-1])
 
-    # VI高い → 恐怖, VI低い → 貪欲  (逆相関)
+    # 荒い → 恐怖, 落ち着いている → 貪欲  (逆相関)
     deviation = (current - ma_val) / ma_val if ma_val != 0 else 0
     score = clamp(50 - deviation * 250)
 
     dates = [date_str(d) for d in close.index[-252:]]
-    chart_vi = safe_series(close[-252:])
+    chart_vol = safe_series(close[-252:])
     chart_ma = safe_series(ma50[-252:])
 
     return round(score, 1), {
         "dates": dates,
-        "vi": chart_vi,
+        "volatility": chart_vol,
         "ma50": chart_ma
     }, {
         "current": round(current, 2),
@@ -303,7 +340,7 @@ def calc_volatility():
     }
 
 # ============================================================
-# 指標 6: 安全資産需要 (国債ETF vs 株式ETF の20日リターン)
+# 指標 6: 安全資産需要 (国内債券ETF vs 日経225ETF の20日リターン)
 # ============================================================
 
 def calc_safe_haven():
@@ -335,66 +372,36 @@ def calc_safe_haven():
     }
 
 # ============================================================
-# 指標 7: 社債需要 (ハイイールド vs 投資適格のスプレッド)
+# 指標 7: 米ドル建て社債の強さ (投資適格社債ETF vs 国内債券ETF)
 # ============================================================
 
 def calc_junk_bond():
-    hy_ticker = "1496.T"
+    corp_ticker = "1496.T"
     safe_ticker = "2510.T"
 
-    hy = download_with_retry(hy_ticker, period="6mo")
+    corp = download_with_retry(corp_ticker, period="6mo")
     safe = download_with_retry(safe_ticker, period="6mo")
 
-    if hy is None or safe is None:
+    if corp is None or safe is None:
         return None, {}, {}
 
-    hy_close = get_close(hy)
+    corp_close = get_close(corp)
     safe_close = get_close(safe)
 
-    if len(hy_close) < 21 or len(safe_close) < 21:
+    if len(corp_close) < 21 or len(safe_close) < 21:
         return None, {}, {}
 
-    hy_ret = float(hy_close.iloc[-1]) / float(hy_close.iloc[-21]) - 1
+    corp_ret = float(corp_close.iloc[-1]) / float(corp_close.iloc[-21]) - 1
     safe_ret = float(safe_close.iloc[-1]) / float(safe_close.iloc[-21]) - 1
 
-    diff = hy_ret - safe_ret
+    diff = corp_ret - safe_ret
     score = clamp(50 + diff * 1000)
 
     return round(score, 1), {}, {
-        "hy_20d_return": round(hy_ret * 100, 2),
+        "corp_20d_return": round(corp_ret * 100, 2),
         "safe_20d_return": round(safe_ret * 100, 2),
         "diff": round(diff * 100, 2)
     }
-
-# ============================================================
-# 日経225 ヒストリカルデータ（タイムライン用）
-# ============================================================
-
-def calc_historical_index(nikkei_close):
-    """過去1年の日経225の終値からFear & Greedの推移を概算"""
-    close = nikkei_close
-    if len(close) < 126:
-        return []
-
-    ma125 = close.rolling(125).mean()
-    vol = close.pct_change().rolling(20).std() * np.sqrt(252)
-
-    results = []
-    for i in range(125, len(close)):
-        c = float(close.iloc[i])
-        m = float(ma125.iloc[i])
-        v = float(vol.iloc[i]) if not np.isnan(vol.iloc[i]) else 0.15
-
-        momentum_score = clamp(50 + ((c - m) / m) * 500)
-        vol_score = clamp(50 - (v - 0.15) * 300)
-        approx_score = (momentum_score + vol_score) / 2
-
-        results.append({
-            "date": date_str(close.index[i]),
-            "score": round(approx_score, 1)
-        })
-
-    return results
 
 # ============================================================
 # メイン
@@ -402,28 +409,27 @@ def calc_historical_index(nikkei_close):
 
 def main():
     print("📊 Fear & Greed Index 日本版 - データ取得中...")
-    print(f"   開始時刻: {datetime.datetime.now().strftime('%Y-%m-%d %H:%M:%S')}")
+    print(f"   開始時刻: {now_jst().strftime('%Y-%m-%d %H:%M:%S')}")
     errors = []
+    timeline = load_timeline()
 
     # 日経225 ヒストリカルデータ取得
     print("  日経225データ取得中...")
     nikkei = download_with_retry("^N225", period="2y")
     if nikkei is None:
         print("  ✗ 致命的エラー: 日経225データを取得できませんでした。")
-        existing = load_existing_data()
-        if existing:
-            existing["updated"] = datetime.datetime.now().strftime("%Y年%m月%d日 %H:%M") + " (更新失敗 - 前回データ)"
-            with open(OUTPUT_PATH, "w", encoding="utf-8") as f:
-                json.dump(existing, f, ensure_ascii=False, indent=2)
-            print("  ⚠ 前回のデータを保持しました（タイムスタンプのみ更新）。")
-        else:
-            print("  ✗ フォールバック用の既存データもありません。")
         sys.exit(1)
 
     nk_close_series = get_close(nikkei)
+    trading_day = datetime.date.fromisoformat(date_str(nk_close_series.index[-1]))
 
-    # TOPIX
-    print("  TOPIXデータ取得中...")
+    # 夜間の実行では、すでに出した取引日より古い株価が返ることがある
+    if timeline and trading_day.isoformat() < timeline[-1]["date"]:
+        print(f"  ℹ 取得できた株価は {trading_day}、記録済みは {timeline[-1]['date']}。古いので更新しません。")
+        return
+
+    # TOPIX連動ETF (1306.T)。指数そのものは取得できない
+    print("  TOPIX連動ETFデータ取得中...")
     topix = download_with_retry("1306.T", period="5d")
     topix_close = get_close(topix) if topix is not None else None
 
@@ -438,39 +444,39 @@ def main():
             "calc": lambda: calc_market_momentum(nk_close_series),
         },
         {
-            "id": "strength", "name": "株価の強さ",
+            "id": "strength", "name": "高値に近い銘柄",
             "name_en": "Stock Price Strength",
-            "description": "東証主要銘柄の52週高値・安値近辺にある銘柄数の比率を分析します。高値圏の銘柄が多いほど貪欲、安値圏が多いほど恐怖を示します。",
+            "description": "主要30銘柄のうち、過去1年の高値に近い銘柄と安値に近い銘柄の数を比べます。高値に近い銘柄が多いほど貪欲、安値に近い銘柄が多いほど恐怖を示します。",
             "calc": lambda: calc_stock_strength(),
         },
         {
-            "id": "breadth", "name": "騰落レシオ",
+            "id": "breadth", "name": "値上がり銘柄の割合",
             "name_en": "Stock Price Breadth",
-            "description": "上昇銘柄数と下落銘柄数の比率（騰落レシオ）を分析します。上昇銘柄が多いほど市場全体に買いが広がっていることを示します。",
+            "description": "主要30銘柄のうち、前日より値上がりした銘柄の割合です。東証全体の銘柄数で計算する「騰落レシオ」とは別の数字です。",
             "calc": lambda: calc_breadth(),
         },
         {
-            "id": "put_call", "name": "プット・コール比率",
-            "name_en": "Put and Call Options",
-            "description": "日経225オプション市場の弱気度合いを推計します。プット（売る権利）の比率が高いほど投資家が下落を警戒していることを示します。",
-            "calc": lambda: calc_put_call(nk_close_series),
+            "id": "put_call", "name": "短期の値動き",
+            "name_en": "5-Day Price Move",
+            "description": "日経平均株価の直近5日の平均騰落率です。上昇が続くほど貪欲、下落が続くほど恐怖を示します。オプション市場のデータは使っていません。",
+            "calc": lambda: calc_short_term(nk_close_series),
         },
         {
-            "id": "volatility", "name": "市場ボラティリティ",
-            "name_en": "Market Volatility",
-            "description": "日経VIおよびその50日移動平均を使い、市場の変動性を測定します。ボラティリティが高いほど投資家の不安が大きいことを示します。",
+            "id": "volatility", "name": "値動きの荒さ",
+            "name_en": "Realized Volatility",
+            "description": "日経平均株価の過去20日間の値動きの荒さ（年率換算）を、その50日移動平均と比べます。ふだんより荒いほど恐怖、落ち着いているほど貪欲を示します。先行きの予想を表す「日経VI」とは別の数字です。",
             "calc": lambda: calc_volatility(),
         },
         {
             "id": "safe_haven", "name": "安全資産需要",
             "name_en": "Safe Haven Demand",
-            "description": "日本国債と株式の直近20日間のリターンを比較します。国債のリターンが株式を上回る場合、投資家がリスク資産から安全資産へ逃避していることを示します。",
+            "description": "国内債券ETFと日経平均連動ETFの直近20日間のリターンを比べます。債券が株式を上回るほど、投資家が安全資産へ移っていること（恐怖）を示します。",
             "calc": lambda: calc_safe_haven(),
         },
         {
-            "id": "junk_bond", "name": "社債需要",
-            "name_en": "Junk Bond Demand",
-            "description": "社債と安全資産のリターン差を分析します。社債が好調な場合はリスク選好（貪欲）、不調な場合はリスク回避（恐怖）を示します。",
+            "id": "junk_bond", "name": "米ドル建て社債の強さ",
+            "name_en": "US Dollar Corporate Bonds",
+            "description": "米ドル建て投資適格社債ETF（為替ヘッジあり）と国内債券ETFの直近20日間のリターンを比べます。社債が上回るほど、リスクを取る動き（貪欲）を示します。",
             "calc": lambda: calc_junk_bond(),
         },
     ]
@@ -513,16 +519,14 @@ def main():
     scores = [ind["score"] for ind in indicator_results]
     overall = round(sum(scores) / len(scores), 1)
 
-    # タイムライン
-    print("  タイムライン計算中...")
-    try:
-        timeline = calc_historical_index(nk_close_series)
-    except Exception as e:
-        print(f"    ⚠ タイムライン計算エラー: {e}")
-        timeline = []
-        errors.append(f"タイムライン: {e}")
+    # 実際に出したスコアを記録する
+    timeline = upsert_timeline(timeline, {
+        "date": trading_day.isoformat(),
+        "score": overall,
+        "indicators": {ind["id"]: ind["score"] for ind in indicator_results},
+    })
 
-    # 日経225 / TOPIX 現在値
+    # 日経225 / TOPIX連動ETF 現在値
     nikkei_current = round(float(nk_close_series.iloc[-1]), 2)
     nikkei_prev = round(float(nk_close_series.iloc[-2]), 2) if len(nk_close_series) > 1 else nikkei_current
     nikkei_change = round(nikkei_current - nikkei_prev, 2)
@@ -538,47 +542,18 @@ def main():
         topix_prev = 0
         topix_change = 0
         topix_change_pct = 0
-        errors.append("TOPIX: データ取得失敗")
+        errors.append("TOPIX連動ETF: データ取得失敗")
 
-    # 過去のスコア概算
-    prev_close_score = timeline[-1]["score"] if len(timeline) >= 1 else overall
-    week_ago_score = timeline[-5]["score"] if len(timeline) >= 5 else overall
-    month_ago_score = timeline[-22]["score"] if len(timeline) >= 22 else overall
-    year_ago_score = timeline[0]["score"] if len(timeline) > 0 else overall
-
-    now_dt = datetime.datetime.now()
-    now = now_dt.strftime("%Y年%m月%d日 %H:%M")
-    now_iso = now_dt.strftime("%Y-%m-%dT%H:%M:%S+09:00")
-
-    # 次回更新予定を計算 (JST 12:00 / 17:00 平日のみ)
-    def calc_next_update(now_dt):
-        update_hours = [12, 17]
-        today = now_dt.date()
-        for h in update_hours:
-            candidate = datetime.datetime(today.year, today.month, today.day, h, 0)
-            if candidate > now_dt:
-                # 平日かチェック (0=月, 6=日)
-                if candidate.weekday() < 5:
-                    return candidate.strftime("%m月%d日 %H:%M")
-        # 今日の更新がもうないので次の平日の12:00
-        next_day = today + datetime.timedelta(days=1)
-        while next_day.weekday() >= 5:  # 土日をスキップ
-            next_day += datetime.timedelta(days=1)
-        return datetime.datetime(next_day.year, next_day.month, next_day.day, 12, 0).strftime("%m月%d日 %H:%M")
-
-    next_update = calc_next_update(now_dt)
+    now = now_jst()
 
     data = {
-        "updated": now,
-        "updated_iso": now_iso,
-        "next_update": next_update,
+        "updated": now.strftime("%Y年%m月%d日 %H:%M"),
+        "updated_iso": now.isoformat(timespec="seconds"),
+        "trading_day": trading_day.isoformat(),
         "overall": {
             "score": overall,
             "label": score_label(overall),
-            "previous_close": round(prev_close_score, 1),
-            "week_ago": round(week_ago_score, 1),
-            "month_ago": round(month_ago_score, 1),
-            "year_ago": round(year_ago_score, 1),
+            **build_history(timeline, trading_day),
         },
         "market": {
             "nikkei225": {
@@ -586,13 +561,14 @@ def main():
                 "change": nikkei_change,
                 "change_pct": nikkei_change_pct
             },
-            "topix": {
+            "topix_etf": {
                 "value": topix_current,
                 "change": topix_change,
                 "change_pct": topix_change_pct
             }
         },
         "indicators": indicator_results,
+        "timeline_basis": TIMELINE_BASIS,
         "timeline": timeline
     }
 
@@ -609,7 +585,7 @@ def main():
         for err in errors:
             print(f"   - {err}")
 
-    print(f"\n   完了時刻: {datetime.datetime.now().strftime('%Y-%m-%d %H:%M:%S')}")
+    print(f"\n   完了時刻: {now_jst().strftime('%Y-%m-%d %H:%M:%S')}")
 
 if __name__ == "__main__":
     main()

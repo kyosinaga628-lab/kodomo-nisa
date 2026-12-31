@@ -233,6 +233,10 @@ body {
     border-bottom: none;
 }
 
+.score-history-item[hidden] {
+    display: none;
+}
+
 .score-history-period {
     color: var(--text-muted);
     font-size: 0.85rem;
@@ -702,8 +706,31 @@ body {
    ============================================================ */
 
 @media (max-width: 768px) {
+    .header {
+        height: auto;
+    }
+
     .header-inner {
-        padding: 0 16px;
+        flex-direction: column;
+        gap: 2px;
+        height: auto;
+        padding: 8px 12px;
+    }
+
+    .ticker-bar {
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 0 16px;
+    }
+
+    .ticker-item {
+        gap: 5px;
+        font-size: 0.75rem;
+        white-space: nowrap;
+    }
+
+    .ticker-divider {
+        display: none;
     }
 
     .hero {
@@ -755,28 +782,8 @@ body {
    ============================================================ */
 
 @media (max-width: 480px) {
-    .header-inner {
-        flex-direction: column;
-        height: auto;
-        padding: 8px 12px;
-        gap: 4px;
-    }
-
-    .header {
-        height: auto;
-    }
-
     .logo-text {
         font-size: 0.82rem;
-    }
-
-    .ticker-bar {
-        gap: 10px;
-    }
-
-    .ticker-item {
-        font-size: 0.72rem;
-        gap: 4px;
     }
 
     .hero-title {
@@ -839,6 +846,12 @@ body {
     color: var(--text-dim);
     font-size: 0.72rem;
     margin-top: 2px;
+}
+
+.section-note {
+    color: var(--text-muted);
+    font-size: 0.8rem;
+    margin: -12px 0 16px;
 }
 
 /* ============================================================

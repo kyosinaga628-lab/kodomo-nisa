@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Fear & Greed Index 日本版 | 日本市場の恐怖と貪欲指数</title>
-    <meta name="description" content="日本市場のFear & Greed Index（恐怖と貪欲指数）。日経225、TOPIX等の7つの指標から日本の株式市場の投資家心理を0〜100で評価します。">
+    <meta name="description" content="日本市場のFear & Greed Index（フィアー アンド グリード、恐怖と貪欲指数）。日経225や主要30銘柄などから計算した7つの指標で、日本の株式市場の投資家心理を0〜100で表します。">
     <meta property="og:title" content="Fear & Greed Index 日本版">
     <meta property="og:description" content="日本市場の恐怖と貪欲指数。7つの指標で投資家心理を可視化。">
     <meta property="og:type" content="website">
@@ -42,7 +42,7 @@
                 </div>
                 <div class="ticker-divider"></div>
                 <div class="ticker-item" id="ticker-topix">
-                    <span class="ticker-name">TOPIX</span>
+                    <span class="ticker-name">TOPIX連動ETF</span>
                     <span class="ticker-value" id="topix-value">--</span>
                     <span class="ticker-change" id="topix-change">--</span>
                 </div>
@@ -64,37 +64,38 @@
                             <div class="gauge-score" id="gauge-score">--</div>
                         </div>
                     </div>
-                    <p class="last-updated">最終更新: <time id="last-updated" datetime="">--</time></p>
-                    <p class="next-updated" id="next-updated"></p>
+                    <p class="last-updated">最終更新: <time id="last-updated" datetime="">--</time>（日本時間）</p>
+                    <p class="next-updated"><span id="score-basis"></span></p>
+                    <p class="next-updated">平日に2回、自動で更新（時刻は前後します）</p>
                 </div>
                 <div class="hero-right">
                     <div class="hero-description">
                         <p id="gauge-description">日本市場の投資家心理を7つの指標で測定します。</p>
                     </div>
                     <div class="score-history">
-                        <div class="score-history-item">
-                            <span class="score-history-period">前日終値</span>
+                        <div class="score-history-item" id="history-prev">
+                            <span class="score-history-period">前の取引日<span id="date-prev"></span></span>
                             <div class="score-history-row">
                                 <span class="score-history-value" id="score-prev">--</span>
                                 <span class="score-history-label" id="label-prev">--</span>
                             </div>
                         </div>
-                        <div class="score-history-item">
-                            <span class="score-history-period">1週間前</span>
+                        <div class="score-history-item" id="history-week">
+                            <span class="score-history-period">1週間前<span id="date-week"></span></span>
                             <div class="score-history-row">
                                 <span class="score-history-value" id="score-week">--</span>
                                 <span class="score-history-label" id="label-week">--</span>
                             </div>
                         </div>
-                        <div class="score-history-item">
-                            <span class="score-history-period">1ヶ月前</span>
+                        <div class="score-history-item" id="history-month">
+                            <span class="score-history-period">1ヶ月前<span id="date-month"></span></span>
                             <div class="score-history-row">
                                 <span class="score-history-value" id="score-month">--</span>
                                 <span class="score-history-label" id="label-month">--</span>
                             </div>
                         </div>
-                        <div class="score-history-item">
-                            <span class="score-history-period">1年前</span>
+                        <div class="score-history-item" id="history-year" hidden>
+                            <span class="score-history-period">1年前<span id="date-year"></span></span>
                             <div class="score-history-row">
                                 <span class="score-history-value" id="score-year">--</span>
                                 <span class="score-history-label" id="label-year">--</span>
@@ -131,6 +132,7 @@
             <div class="container">
                 <div class="timeline-chart-container">
                     <h2 class="section-title">Fear & Greed Index の推移</h2>
+                    <p class="section-note">2026年2月16日から、実際に出してきたスコアの記録です。記録のない日は除いています。</p>
                     <div class="chart-wrapper">
                         <canvas id="timeline-chart"></canvas>
                     </div>
@@ -149,7 +151,7 @@
                             <span class="faq-toggle">+</span>
                         </button>
                         <div class="faq-answer" id="faq-a1" role="region" aria-labelledby="faq-q1">
-                            <p>Fear & Greed Index
+                            <p>Fear & Greed Index（フィアー アンド グリード インデックス）
                                 日本版は、米国で広く知られる恐怖・貪欲指数の考え方を日本市場に応用した、独自の投資家心理指標です。本サイトは独立した個人プロジェクトであり、CNN等のメディア企業とは一切関係ありません。
                             </p>
                             <p>7つの市場指標を分析し、投資家が「恐怖（Fear）」と「貪欲（Greed）」のどちらにより強く動かされているかを 0〜100
@@ -165,13 +167,14 @@
                             <p>以下の7つの指標を個別にスコアリングし、均等加重平均で総合スコアを算出しています：</p>
                             <ol>
                                 <li><strong>市場モメンタム</strong>：日経225と125日移動平均の乖離率</li>
-                                <li><strong>株価の強さ</strong>：52週高値/安値近辺にある銘柄数の比率</li>
-                                <li><strong>騰落レシオ</strong>：上昇銘柄数と下落銘柄数の比率</li>
-                                <li><strong>プット・コール比率</strong>：オプション市場から推計される弱気度</li>
-                                <li><strong>市場ボラティリティ</strong>：日経VIとその50日移動平均</li>
-                                <li><strong>安全資産需要</strong>：日本国債 vs 株式の20日リターン比較</li>
-                                <li><strong>社債需要</strong>：社債 vs 安全資産のリターン差</li>
+                                <li><strong>高値に近い銘柄</strong>：主要30銘柄のうち、過去1年の高値・安値に近い銘柄の数</li>
+                                <li><strong>値上がり銘柄の割合</strong>：主要30銘柄のうち、前日より値上がりした銘柄の割合</li>
+                                <li><strong>短期の値動き</strong>：日経225の直近5日の平均騰落率</li>
+                                <li><strong>値動きの荒さ</strong>：日経225の過去20日間の変動率と、その50日移動平均</li>
+                                <li><strong>安全資産需要</strong>：国内債券ETFと日経225連動ETFの20日リターン比較</li>
+                                <li><strong>米ドル建て社債の強さ</strong>：米ドル建て投資適格社債ETFと国内債券ETFの20日リターン差</li>
                             </ol>
+                            <p>前の取引日・1週間前・1ヶ月前のスコアは、その日に実際に出した値の記録です。2026年12月30日までは、過去のスコアだけ別の簡易計算で表示していたため、いまの表示と異なります。4と5は、以前「プット・コール比率」「日経VI」と表示していましたが、中身は当時から日経225の値動きです。スコアの計算方法は変えていません。</p>
                         </div>
                     </div>
                     <div class="faq-item">
@@ -227,10 +230,10 @@
                             <p>本指標は Yahoo Finance API (yfinance) を通じて取得した日本市場のデータを使用しています。主なデータソース：</p>
                             <ul>
                                 <li>日経225指数 (^N225)</li>
-                                <li>日経VI ボラティリティ指数</li>
+                                <li>日経225連動ETF (1321.T)、TOPIX連動ETF (1306.T、画面上部の表示のみ)</li>
                                 <li>東証上場主要銘柄30社の株価データ</li>
                                 <li>国内債券ETF (2510.T)</li>
-                                <li>社債ETF (1496.T)</li>
+                                <li>米ドル建て投資適格社債ETF・為替ヘッジあり (1496.T)</li>
                             </ul>
                             <p class="disclaimer">※
                                 本指標は情報提供を目的としたものであり、投資助言・勧誘を目的としたものではありません。データの正確性・完全性は保証されません。投資判断はご自身の責任で行ってください。本サイトは独立した個人プロジェクトであり、いかなる金融機関・メディア企業とも関係ありません。
