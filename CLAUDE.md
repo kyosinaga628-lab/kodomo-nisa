@@ -117,6 +117,13 @@ It has its own copy of `fetch_data.py` that **has diverged** from [scripts/fetch
 the workflow runs the `scripts/` one, which writes `../public/fear-greed/data.json`. Edit
 `scripts/fetch_data.py` and treat the `public/` copy as vestigial.
 
+`timeline` in `data.json` is the only copy of the published score history (one row per trading day since
+2026-02-16, with each indicator's score), so never regenerate the file from scratch. The script appends or
+replaces the current trading day's row, reads 前の取引日 / 1週間前 / 1ヶ月前 / 1年前 from those rows, and stops if
+`timeline_basis` is not `"recorded"`. When Yahoo returns an older trading day than the last row (common in late-night
+runs), it exits without writing, so a green workflow run with no commit is normal. Times are JST. Indicator `id`s
+(`put_call`, `junk_bond`) are kept for history; the displayed names say what is really computed.
+
 ### Contact form
 
 [src/app/api/contact/route.ts](src/app/api/contact/route.ts) is the only server route. It needs
