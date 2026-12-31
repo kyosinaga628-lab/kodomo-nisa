@@ -1,5 +1,6 @@
 import { Metadata } from "next";
 import { OG_IMAGE } from "@/lib/seo";
+import { SITE_URL } from "@/lib/site";
 
 export const metadata: Metadata = {
     title: "こども（子供）NISAシミュレーション：何歳でいくら貯まる？",
@@ -10,7 +11,7 @@ export const metadata: Metadata = {
     openGraph: {
         title: "こども（子供）NISAシミュレーション：何歳でいくら貯まる？",
         description: "子供（子ども/こども）NISA計算シミュレーター。積立額と年齢を入力するだけで18歳時点の資産額を即座に試算。",
-        url: "https://www.kodomo-nisa.jp/simulator",
+        url: `${SITE_URL}/simulator`,
         type: "website",
         images: [OG_IMAGE],
     },

@@ -1,5 +1,6 @@
 import { Metadata } from "next";
 import { OG_IMAGE } from "@/lib/seo";
+import { SITE_URL } from "@/lib/site";
 
 export const metadata: Metadata = {
     title: {
@@ -13,7 +14,7 @@ export const metadata: Metadata = {
     openGraph: {
         title: "キッズ向けコンテンツ | こどもNISA研究所",
         description: "子どもでもわかる！お金と投資の学習コンテンツ。クイズで楽しく学べます。",
-        url: "https://www.kodomo-nisa.jp/kids",
+        url: `${SITE_URL}/kids`,
         type: "website",
         images: [OG_IMAGE],
     },

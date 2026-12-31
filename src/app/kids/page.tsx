@@ -3,6 +3,7 @@
 import { motion } from "framer-motion";
 import Link from "next/link";
 import Image from "next/image";
+import { SITE_HOME_PATH } from "@/lib/site";
 
 // ルビ付きテキストコンポーネント
 function Ruby({ children, reading }: { children: string; reading: string }) {
@@ -207,7 +208,7 @@ export default function KidsPage() {
                         総合学習の時間や、おうちの方との会話のきっかけにお役立てください。
                     </p>
                     <Link
-                        href="/"
+                        href={SITE_HOME_PATH}
                         className="inline-flex items-center text-blue-600 hover:underline text-sm"
                     >
                         詳しい制度解説やシミュレーターはこちら →

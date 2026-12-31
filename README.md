@@ -50,5 +50,6 @@ npm run lint
 
 ## 正規ドメインの注意
 
-構造化データ・sitemap・canonical はすべて `https://www.kodomo-nisa.jp` に統一している。
-新しくURLをハードコードする場合も必ず www 付きを使うこと。
+サイトの住所は `src/lib/site.ts` にまとめている。構造化データ・sitemap・canonical はこの値を読む。
+`public/fear-greed/index.html` だけは Next を通らないので、同じ住所を直接書いている（4 か所）。
+新しくURLを書く場合は `SITE_URL` を使い、必ず www 付きにすること。

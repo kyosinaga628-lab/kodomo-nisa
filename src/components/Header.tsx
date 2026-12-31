@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import AuthorityBadge from "@/components/common/AuthorityBadge";
 import { LogoMark } from "@/components/common/ui";
+import { SITE_HOME_PATH } from "@/lib/site";
 
 interface NavGroup {
     label: string;
@@ -101,7 +102,7 @@ export default function Header() {
             style={{ height: "var(--header-height)" }}
         >
             <div className="container-width h-full flex items-center justify-between">
-                <Link href="/" className="flex items-center gap-2.5" onClick={closeMenus}>
+                <Link href={SITE_HOME_PATH} className="flex items-center gap-2.5" onClick={closeMenus}>
                     <LogoMark />
                     <span className="font-serif font-semibold text-[1.125rem] md:text-[1.1875rem] tracking-[0.02em] text-[var(--color-text-primary)]">
                         こどもNISA研究所

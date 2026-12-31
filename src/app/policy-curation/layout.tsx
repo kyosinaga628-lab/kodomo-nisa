@@ -1,5 +1,6 @@
 import { Metadata } from "next";
 import { OG_IMAGE } from "@/lib/seo";
+import { SITE_URL } from "@/lib/site";
 
 export const metadata: Metadata = {
     title: {
@@ -13,7 +14,7 @@ export const metadata: Metadata = {
     openGraph: {
         title: "政策キュレーション | こどもNISA研究所",
         description: "こどもNISAに関する最新の政策動向、税制改正情報をキュレーション。",
-        url: "https://www.kodomo-nisa.jp/policy-curation",
+        url: `${SITE_URL}/policy-curation`,
         type: "website",
         images: [OG_IMAGE],
     },
