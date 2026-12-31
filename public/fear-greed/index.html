@@ -8,23 +8,23 @@
     <meta property="og:title" content="Fear & Greed Index 日本版">
     <meta property="og:description" content="日本市場の恐怖と貪欲指数。7つの指標で投資家心理を可視化。">
     <meta property="og:type" content="website">
-    <meta property="og:image" content="https://www.kodomo-nisa.jp/fear-greed/ogp.png?v=2">
+    <meta property="og:image" content="https://www.kodomo-nisa.jp/fear-greed/ogp.png?v=3">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="Fear & Greed Index 日本版">
     <meta name="twitter:description" content="日本市場の恐怖と貪欲指数。7つの指標で投資家心理を可視化。">
-    <meta name="twitter:image" content="https://www.kodomo-nisa.jp/fear-greed/ogp.png?v=2">
+    <meta name="twitter:image" content="https://www.kodomo-nisa.jp/fear-greed/ogp.png?v=3">
     <meta name="theme-color" content="#ffffff">
-    <link rel="icon" type="image/png" href="/fear-greed/favicon.png?v=2">
-    <link rel="apple-touch-icon" href="/fear-greed/favicon.png?v=2">
+    <link rel="icon" type="image/png" href="/fear-greed/favicon.png?v=3">
+    <link rel="apple-touch-icon" href="/fear-greed/favicon.png?v=3">
     <link rel="manifest" href="/fear-greed/manifest.json">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Zen+Maru+Gothic:wght@500;700&display=swap">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;500;600&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap">
     <link rel="stylesheet" href="/fear-greed/style.css">
 </head>
 <body>
     <header class="site-header">
-        <a class="logo" href="#top"><span class="logo-face" id="logo-face"></span>Fear &amp; Greed Index <span class="logo-jp">日本版</span></a>
+        <a class="logo" href="#top"><span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>Fear &amp; Greed Index 日本版</a>
         <nav aria-label="ページ内">
             <a href="#timeline">推移</a>
             <a href="#indicators">7つの指標</a>
@@ -34,22 +34,27 @@
     </header>
 
     <main id="top">
-        <section class="hero" id="hero">
+        <section class="hero">
             <div class="wrap hero-grid">
-                <div class="hero-main">
+                <div>
                     <h1>Fear &amp; Greed Index 日本版</h1>
                     <p class="headline" id="headline">読み込んでいます</p>
-                    <p class="score"><span id="score">--</span><span class="score-label" id="score-label"></span></p>
-                    <div class="scale" id="scale" aria-hidden="true"></div>
                     <p class="updated"><span id="basis"></span><span>更新 <time id="updated">--</time>（日本時間）</span></p>
                 </div>
-                <div class="hero-face" id="hero-face"></div>
+                <div>
+                    <p class="score"><span id="score">--</span><span class="score-label" id="score-label"></span></p>
+                    <div class="scale" id="scale" aria-hidden="true"></div>
+                </div>
+            </div>
+            <div class="stripes" id="stripes" role="img" aria-label="2026年2月16日からの毎日のスコアを、1日1本の色の帯で並べた図"></div>
+            <div class="wrap stripes-foot">
+                <p>1本が1取引日。青いほど恐怖、赤いほど貪欲です。</p>
+                <p id="stripe-readout"></p>
             </div>
         </section>
 
-        <section class="wrap past" aria-label="これまでのスコア">
-            <ol id="past"></ol>
-            <dl class="market" id="market"></dl>
+        <section class="wrap" aria-label="これまでのスコアと市場の値">
+            <dl class="past" id="past"></dl>
         </section>
 
         <section class="wrap" id="timeline">
@@ -71,8 +76,8 @@
         <section class="guide" id="guide">
             <div class="wrap">
                 <h2>スコアの見方</h2>
-                <ol class="levels" id="levels"></ol>
             </div>
+            <ol class="levels" id="levels"></ol>
         </section>
 
         <section class="wrap faq" id="faq">

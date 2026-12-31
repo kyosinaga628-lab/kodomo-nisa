@@ -9,7 +9,9 @@
         { max: 75, name: '貪欲', range: '55〜75', headline: '強気のほうが勝っています', text: '投資家が楽観的。リスク選好が高まる' },
         { max: 100, name: '極度の貪欲', range: '75〜100', headline: 'かなり過熱しています', text: '市場が過熱。調整リスクに注意' },
     ];
-    const INK = '#2f4358';
+    const INK = '#29455f';
+    // 0〜100のスコアの色。style.css の --ramp と同じ値にする
+    const RAMP = [[0, 0x2b, 0x63, 0x9c], [25, 0x6f, 0xa3, 0xcc], [45, 0xc5, 0xd9, 0xe3], [50, 0xf1, 0xe6, 0xcb], [55, 0xf6, 0xd9, 0xb4], [75, 0xe9, 0x8b, 0x62], [100, 0xbf, 0x3f, 0x35]];
     const $ = id => document.getElementById(id);
     const levelOf = score => LEVELS.findIndex(level => score <= level.max);
     const esc = value => String(value).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
@@ -22,61 +24,64 @@
         return `${month}月${date}日`;
     }
 
-    /* 顔: スコアで顔色、口、眉、目が変わる */
-    function face(score) {
-        const level = levelOf(score);
-        const mood = (score - 50) / 50;
-        const line = `fill="none" stroke="${INK}" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"`;
-        const eyes = level === 4
-            ? `<path d="M27 46q6-8 12 0M61 46q6-8 12 0" ${line}/>`
-            : `<ellipse cx="34" cy="45" rx="3.6" ry="${level === 0 ? 5.6 : 4.6}" fill="${INK}"/><ellipse cx="66" cy="45" rx="3.6" ry="${level === 0 ? 5.6 : 4.6}" fill="${INK}"/>`;
-        const brows = level < 2 ? `<path d="M26 ${35 - level}l12-${6 - level * 2}M74 ${35 - level}l-12-${6 - level * 2}" ${line}/>` : '';
-        const mouth = level === 0
-            ? `<path d="M34 71q5.3-7 10.6 0t10.6 0t10.6 0" ${line}/>`
-            : level === 4
-                ? `<path d="M31 60q19 5 38 0q-3 20-19 20t-19-20z" fill="#fff" stroke="${INK}" stroke-width="3.4" stroke-linejoin="round"/>`
-                : `<path d="M33 ${66 - mood * 5}q17 ${(mood * 34).toFixed(1)} 34 0" ${line}/>`;
-        const cheeks = level > 2 ? '<ellipse cx="23" cy="58" rx="6.5" ry="4.2" fill="#fff" opacity=".45"/><ellipse cx="77" cy="58" rx="6.5" ry="4.2" fill="#fff" opacity=".45"/>' : '';
-        const sweat = level === 0 ? '<path d="M84 20q7 9 0 13q-7-4 0-13z" fill="#fff"/>' : '';
-        return `<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48" fill="var(--l${level})"/>${cheeks}${brows}${eyes}${mouth}${sweat}</svg>`;
+    function colorOf(score) {
+        const i = Math.max(1, RAMP.findIndex(stop => score <= stop[0]));
+        const [low, high] = [RAMP[i - 1], RAMP[i]];
+        const t = (score - low[0]) / (high[0] - low[0]);
+        return `rgb(${[1, 2, 3].map(k => Math.round(low[k] + (high[k] - low[k]) * t)).join(',')})`;
     }
 
     function renderHero(data) {
         const { score } = data.overall;
-        const level = levelOf(score);
-        $('hero').style.setProperty('--tint', `var(--t${level})`);
-        $('hero-face').innerHTML = face(score);
-        $('logo-face').innerHTML = face(score);
-        $('headline').innerHTML = `<span>日本の株式市場は、</span><span>${LEVELS[level].headline}</span>`;
+        const level = LEVELS[levelOf(score)];
+        $('headline').innerHTML = `<span>日本の株式市場は、</span><span>${level.headline}</span>`;
         $('score').textContent = score.toFixed(1);
-        $('score-label').textContent = LEVELS[level].name;
-        $('scale').innerHTML = [25, 20, 10, 20, 25].map((width, i) => `<i style="width:${width}%;--c:var(--l${i})"></i>`).join('')
-            + `<b style="left:${score}%"></b><span style="left:0">0 恐怖</span><span style="left:50%">50</span><span style="left:100%">貪欲 100</span>`;
+        $('score-label').textContent = level.name;
+        $('scale').innerHTML = `<i style="left:${score}%"></i><span>0 恐怖</span><span>50</span><span>貪欲 100</span>`;
         $('basis').textContent = `${day(data.trading_day)}の株価で計算`;
         $('updated').textContent = data.updated;
         $('updated').setAttribute('datetime', data.updated_iso);
     }
 
+    /* 1日1本の色の帯。右端がいちばん新しい日 */
+    function renderStripes(timeline) {
+        const box = $('stripes');
+        const last = timeline.length - 1;
+        const show = i => {
+            const row = timeline[i];
+            $('stripe-readout').textContent = `${day(row.date)}　${row.score.toFixed(1)}　${LEVELS[levelOf(row.score)].name}`;
+            box.querySelector('b').style.left = `${(i + 0.5) / timeline.length * 100}%`;
+        };
+        box.innerHTML = `<svg viewBox="0 0 ${timeline.length} 1" preserveAspectRatio="none" shape-rendering="crispEdges">${timeline.map((row, i) =>
+            `<rect x="${i}" width="1.05" height="1" fill="${colorOf(row.score)}"/>`).join('')}</svg><b></b>`;
+        const pick = event => {
+            const area = box.getBoundingClientRect();
+            show(Math.max(0, Math.min(last, Math.floor((event.clientX - area.left) / area.width * timeline.length))));
+        };
+        box.onpointermove = pick;
+        box.onpointerdown = pick;
+        box.onpointerleave = () => show(last);
+        show(last);
+    }
+
     function renderPast(data) {
         const o = data.overall;
-        const points = [
-            ['1年前', o.year_ago, o.year_ago_date],
-            ['1ヶ月前', o.month_ago, o.month_ago_date],
-            ['1週間前', o.week_ago, o.week_ago_date],
+        const scores = [
             ['前の取引日', o.previous_close, o.previous_close_date],
-        ].filter(([, score]) => typeof score === 'number'); // 記録がない期間は出さない
-        $('past').innerHTML = points.map(([label, score, date]) =>
-            `<li><span>${face(score)}</span><small>${label} <span>${day(date)}</span></small><b>${score.toFixed(1)}<em>${LEVELS[levelOf(score)].name}</em></b></li>`).join('');
-
-        const markets = [['日経225', data.market.nikkei225], ['TOPIX連動ETF', data.market.topix_etf]];
-        $('market').innerHTML = markets.filter(([, m]) => m && m.value).map(([name, m]) =>
-            `<div><dt>${name}</dt><dd>${num(m.value)}</dd><dd>${signed(m.change_pct)}</dd></div>`).join('');
+            ['1週間前', o.week_ago, o.week_ago_date],
+            ['1ヶ月前', o.month_ago, o.month_ago_date],
+            ['1年前', o.year_ago, o.year_ago_date],
+        ].filter(([, score]) => typeof score === 'number') // 記録がない期間は出さない
+            .map(([label, score, date]) => [`${label}<small>${day(date)}</small>`, score.toFixed(1), `<i style="background:${colorOf(score)}"></i>${LEVELS[levelOf(score)].name}`]);
+        const markets = [['日経225', data.market.nikkei225], ['TOPIX連動ETF', data.market.topix_etf]].filter(([, m]) => m && m.value)
+            .map(([name, m]) => [`${name}<small>前日比</small>`, num(m.value), signed(m.change_pct)]);
+        $('past').innerHTML = [...scores, ...markets].map(([term, value, note]) => `<div><dt>${term}</dt><dd>${value}</dd><dd>${note}</dd></div>`).join('');
     }
 
     /* 折れ線。lines: [{ values, color, dash }]、onPick(i) で指した日を返す */
-    function lineChart(svg, dates, lines, { min, max, ticks, bands, onPick }) {
+    function lineChart(svg, dates, lines, { min, max, ticks, onPick }) {
         let picked = dates.length - 1;
-        const pad = { left: 6, right: 14 + 8 * Math.max(...ticks.map(t => num(t).length)), top: 8, bottom: 28 };
+        const pad = { left: 0, right: 16 + 8 * Math.max(...ticks.map(t => num(t).length)), top: 8, bottom: 28 };
         function draw() {
             const width = svg.clientWidth, height = svg.clientHeight;
             if (!width) return;
@@ -84,10 +89,8 @@
             const x = i => pad.left + (width - pad.left - pad.right) * i / last;
             const y = v => pad.top + (height - pad.top - pad.bottom) * (1 - (v - min) / (max - min));
             const plotRight = width - pad.right;
-            let out = (bands || []).map(([from, to, color]) =>
-                `<rect x="${pad.left}" y="${y(to)}" width="${plotRight - pad.left}" height="${y(from) - y(to)}" fill="${color}"/>`).join('');
-            out += ticks.map(t => (bands ? '' : `<line x1="${pad.left}" x2="${plotRight}" y1="${y(t)}" y2="${y(t)}" stroke="var(--line)"/>`)
-                + `<text x="${plotRight + 8}" y="${y(t) + 4.5}">${num(t)}</text>`).join('');
+            let out = ticks.map(t => `<line x1="${pad.left}" x2="${plotRight}" y1="${y(t)}" y2="${y(t)}" stroke="var(--line)"/>`
+                + `<text x="${plotRight + 10}" y="${y(t) + 4.5}">${num(t)}</text>`).join('');
             let month = dates[0].slice(0, 7), labelEnd = -60;
             const minGap = dates.length > 120 ? 74 : 52;
             dates.forEach((date, i) => {
@@ -104,12 +107,12 @@
                     path += `${pen}${x(i).toFixed(1)} ${y(v).toFixed(1)}`;
                     pen = 'L';
                 });
-                out += `<path d="${path}" fill="none" stroke="${color}" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"${dash ? ' stroke-dasharray="7 6"' : ''}/>`;
+                out += `<path d="${path}" fill="none" stroke="${color}" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"${dash ? ' stroke-dasharray="5 5"' : ''}/>`;
             });
             if (onPick) {
                 const value = lines[0].values[picked];
-                out += `<line x1="${x(picked)}" x2="${x(picked)}" y1="${pad.top}" y2="${height - pad.bottom}" stroke="${INK}" stroke-width="1.2"/>`
-                    + `<circle cx="${x(picked)}" cy="${y(value)}" r="7" fill="var(--l${levelOf(value)})" stroke="${INK}" stroke-width="2.4"/>`;
+                out += `<line x1="${x(picked)}" x2="${x(picked)}" y1="${pad.top}" y2="${height - pad.bottom}" stroke="${INK}" stroke-width="1"/>`
+                    + `<circle cx="${x(picked)}" cy="${y(value)}" r="6" fill="${colorOf(value)}" stroke="#fff" stroke-width="2"/>`;
                 onPick(picked);
             }
             svg.setAttribute('viewBox', `0 0 ${width} ${height}`);
@@ -135,12 +138,11 @@
     function renderTimeline(timeline) {
         const ranges = [['1ヶ月', 21], ['3ヶ月', 63], ['すべて', timeline.length]];
         let current = 2;
-        const bands = [[0, 25, 'var(--t0)'], [25, 45, 'var(--t1)'], [45, 55, 'var(--t2)'], [55, 75, 'var(--t3)'], [75, 100, 'var(--t4)']];
         function show() {
             const rows = timeline.slice(-ranges[current][1]);
             $('ranges').querySelectorAll('button').forEach((button, i) => button.setAttribute('aria-pressed', String(i === current)));
             lineChart($('history-chart'), rows.map(r => r.date), [{ values: rows.map(r => r.score), color: INK }], {
-                min: 0, max: 100, ticks: [0, 25, 50, 75, 100], bands,
+                min: 0, max: 100, ticks: [0, 25, 50, 75, 100],
                 onPick: i => { $('readout').innerHTML = `${day(rows[i].date)}　<b>${rows[i].score.toFixed(1)}</b>　${LEVELS[levelOf(rows[i].score)].name}`; },
             });
         }
@@ -178,11 +180,10 @@
 
     function renderIndicators(indicators) {
         $('indicator-list').innerHTML = indicators.map(ind => {
-            const level = levelOf(ind.score);
             const main = ind.chart.close || ind.chart.volatility;
-            return `<details id="ind-${esc(ind.id)}"><summary>${face(ind.score)}<span><h3>${esc(ind.name)}</h3><span class="fact">${esc(fact(ind))}</span></span>`
-                + `<span class="meter">${Math.round(ind.score)}　${LEVELS[level].name}<span class="track"><i style="left:${ind.score}%;--c:var(--l${level})"></i></span></span><span class="arrow"></span></summary>`
-                + `<div class="more"><p>${esc(ind.description)}</p>${main ? `<p class="keys"><span style="--k:${INK}">${ind.chart.close ? '日経平均' : '20日間の変動率（%）'}</span><span class="avg" style="--k:var(--l4)">${ind.chart.close ? '125日平均' : '50日平均'}</span></p><svg class="chart" role="img" aria-label="${esc(ind.name)}の1年間の推移"></svg>` : ''}</div></details>`;
+            return `<details id="ind-${esc(ind.id)}"><summary><span><h3>${esc(ind.name)}</h3><span class="fact">${esc(fact(ind))}</span></span>`
+                + `<span class="meter"><b>${Math.round(ind.score)}</b>${LEVELS[levelOf(ind.score)].name}</span><span class="track"><i style="left:${ind.score}%;background:${colorOf(ind.score)}"></i></span><span class="sign"></span></summary>`
+                + `<div class="more"><p>${esc(ind.description)}</p>${main ? `<p class="keys"><span style="--k:${INK}">${ind.chart.close ? '日経平均' : '20日間の変動率（%）'}</span><span class="avg" style="--k:#cf5a44">${ind.chart.close ? '125日平均' : '50日平均'}</span></p><svg class="chart" role="img" aria-label="${esc(ind.name)}の1年間の推移"></svg>` : ''}</div></details>`;
         }).join('');
         indicators.forEach(ind => {
             const main = ind.chart.close || ind.chart.volatility;
@@ -192,7 +193,7 @@
             box.addEventListener('toggle', () => {
                 if (!box.open) return;
                 const ticks = niceTicks([...main, ...average].filter(v => v !== null));
-                lineChart(box.querySelector('.chart'), ind.chart.dates, [{ values: main, color: INK }, { values: average, color: 'var(--l4)', dash: true }],
+                lineChart(box.querySelector('.chart'), ind.chart.dates, [{ values: main, color: INK }, { values: average, color: '#cf5a44', dash: true }],
                     { min: ticks[0], max: ticks[ticks.length - 1], ticks });
             });
         });
@@ -200,7 +201,7 @@
 
     function renderGuide() {
         $('levels').innerHTML = LEVELS.map((level, i) =>
-            `<li><span>${face([10, 35, 50, 65, 90][i])}</span><div><b>${level.name}</b><small>${level.range}</small><p>${level.text}</p></div></li>`).join('');
+            `<li style="--c:${colorOf([10, 35, 50, 65, 90][i])}"><b>${level.name}</b><small>${level.range}</small><p>${level.text}</p></li>`).join('');
     }
 
     function showError(message) {
@@ -213,7 +214,6 @@
     }
 
     renderGuide();
-    $('hero-face').innerHTML = $('logo-face').innerHTML = face(50);
     fetch('/fear-greed/data.json')
         .then(response => {
             if (!response.ok) throw new Error(`HTTP ${response.status}`);
@@ -221,6 +221,7 @@
         })
         .then(data => {
             renderHero(data);
+            renderStripes(data.timeline);
             renderPast(data);
             renderTimeline(data.timeline);
             renderIndicators(data.indicators);
