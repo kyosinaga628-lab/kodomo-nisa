@@ -66,6 +66,10 @@ def safe_series(series):
     s = series.dropna()
     return [round(float(s.iloc[i]), 2) for i in range(len(s))]
 
+def aligned_series(series):
+    """日付と同じ長さの list に変換。値がまだない日(移動平均の最初など)は None"""
+    return [None if np.isnan(v) else round(float(v), 2) for v in series]
+
 def date_str(dt):
     if hasattr(dt, 'strftime'):
         return dt.strftime('%Y-%m-%d')
@@ -326,8 +330,8 @@ def calc_volatility():
     score = clamp(50 - deviation * 250)
 
     dates = [date_str(d) for d in close.index[-252:]]
-    chart_vol = safe_series(close[-252:])
-    chart_ma = safe_series(ma50[-252:])
+    chart_vol = aligned_series(close[-252:])
+    chart_ma = aligned_series(ma50[-252:])
 
     return round(score, 1), {
         "dates": dates,
