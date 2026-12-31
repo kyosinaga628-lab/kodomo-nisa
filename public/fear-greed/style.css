@@ -151,7 +151,7 @@ details[open] .sign::before, .faq details[open] summary::after, .method details[
     .method table, .method tbody, .method th, .method td { display: block; }
     .method thead { display: none; }
     .method tr { display: flex; flex-wrap: wrap; padding: 16px 0; border-bottom: 1px solid var(--line); }
-    .method th, .method td { box-sizing: border-box; flex: 0 0 31%; width: 31%; padding: 8px 10px 0 0; border: 0; }
+    .method th, .method td { box-sizing: border-box; flex: 0 0 30%; width: 30%; padding: 8px 10px 0 0; border: 0; }
     .method tbody th, .method td:last-child { flex-basis: 100%; width: 100%; padding-top: 0; }
     .method td:last-child { padding-top: 6px; }
     .method td::before { content: attr(data-k); display: block; font-size: 13px; line-height: 1.5; color: var(--sub); }
