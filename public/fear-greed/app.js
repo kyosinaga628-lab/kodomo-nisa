@@ -82,9 +82,7 @@
             ['1年前', o.year_ago, o.year_ago_date],
         ].filter(([, score]) => typeof score === 'number') // 記録がない期間は出さない
             .map(([label, score, date]) => [`${label}<small>${day(date)}</small>`, score.toFixed(1), `<i style="background:${colorOf(score)}"></i>${LEVELS[levelOf(score)].name}`]);
-        const markets = [['日経225', data.market.nikkei225], ['TOPIX連動ETF', data.market.topix_etf]].filter(([, m]) => m && m.value)
-            .map(([name, m]) => [`${name}<small>前日比</small>`, num(m.value), signed(m.change_pct)]);
-        $('past').innerHTML = [...scores, ...markets].map(([term, value, note]) => `<div><dt>${term}</dt><dd>${value}</dd><dd>${note}</dd></div>`).join('');
+        $('past').innerHTML = scores.map(([term, value, note]) => `<div><dt>${term}</dt><dd>${value}</dd><dd>${note}</dd></div>`).join('');
     }
 
     /* 折れ線。lines: [{ values, color, dash }]、onPick(i) で指した日を返す */
@@ -196,14 +194,14 @@
 
     function renderIndicators(indicators) {
         $('indicator-list').innerHTML = indicators.map(ind => {
-            const main = ind.chart.close || ind.chart.volatility;
+            const main = ind.chart.volatility;
             return `<details id="ind-${esc(ind.id)}"><summary><span><h3>${esc(ind.name)}</h3><span class="fact">${esc(fact(ind))}</span></span>`
                 + `<span class="meter"><b>${Math.round(ind.score)}</b>${LEVELS[levelOf(ind.score)].name}</span><span class="track"><i style="left:${ind.score}%;background:${colorOf(ind.score)}"></i></span><span class="sign"></span></summary>`
-                + `<div class="more"><p>${esc(ind.description)}</p>${main ? `<p class="keys"><span style="--k:${INK}">${ind.chart.close ? '日経平均' : '20日間の変動率（%）'}</span><span class="avg" style="--k:#cf5a44">${ind.chart.close ? '125日平均' : '50日平均'}</span></p><svg class="chart" role="img" aria-label="${esc(ind.name)}の1年間の推移"></svg>` : ''}</div></details>`;
+                + `<div class="more"><p>${esc(ind.description)}</p>${main ? `<p class="keys"><span style="--k:${INK}">20日間の変動率（%）</span><span class="avg" style="--k:#cf5a44">50日平均</span></p><svg class="chart" role="img" aria-label="${esc(ind.name)}の1年間の推移"></svg>` : ''}</div></details>`;
         }).join('');
         indicators.forEach(ind => {
-            const main = ind.chart.close || ind.chart.volatility;
-            const average = ind.chart.ma125 || ind.chart.ma50;
+            const main = ind.chart.volatility;
+            const average = ind.chart.ma50;
             if (!main || !average) return;
             const box = $(`ind-${ind.id}`);
             box.addEventListener('toggle', () => {

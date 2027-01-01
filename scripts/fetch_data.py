@@ -61,11 +61,6 @@ def get_close(df):
         close = close.iloc[:, 0]
     return close.dropna()
 
-def safe_series(series):
-    """NaN を除去して list に変換"""
-    s = series.dropna()
-    return [round(float(s.iloc[i]), 2) for i in range(len(s))]
-
 def aligned_series(series):
     """日付と同じ長さの list に変換。値がまだない日(移動平均の最初など)は None"""
     return [None if np.isnan(v) else round(float(v), 2) for v in series]
@@ -165,17 +160,8 @@ def calc_market_momentum(nikkei_close):
     deviation = (current - ma_val) / ma_val
     score = clamp(50 + deviation * 500)
 
-    dates = [date_str(d) for d in close.index[-252:]]
-    chart_close = safe_series(close[-252:])
-    chart_ma = safe_series(ma125[-252:])
-
-    return round(score, 1), {
-        "dates": dates,
-        "close": chart_close,
-        "ma125": chart_ma
-    }, {
-        "current": round(current, 2),
-        "ma125": round(ma_val, 2),
+    # 日経平均の値は公開しない(表示には算出元の許諾が要る)。出すのは乖離率だけ
+    return round(score, 1), {}, {
         "deviation": round(deviation * 100, 2)
     }
 
@@ -432,11 +418,6 @@ def main():
         print(f"  ℹ 取得できた株価は {trading_day}、記録済みは {timeline[-1]['date']}。古いので更新しません。")
         return
 
-    # TOPIX連動ETF (1306.T)。指数そのものは取得できない
-    print("  TOPIX連動ETFデータ取得中...")
-    topix = download_with_retry("1306.T", period="5d")
-    topix_close = get_close(topix) if topix is not None else None
-
     # --- 各指標を計算（各指標のエラーは独立） ---
 
     indicator_results = []
@@ -530,24 +511,6 @@ def main():
         "indicators": {ind["id"]: ind["score"] for ind in indicator_results},
     })
 
-    # 日経225 / TOPIX連動ETF 現在値
-    nikkei_current = round(float(nk_close_series.iloc[-1]), 2)
-    nikkei_prev = round(float(nk_close_series.iloc[-2]), 2) if len(nk_close_series) > 1 else nikkei_current
-    nikkei_change = round(nikkei_current - nikkei_prev, 2)
-    nikkei_change_pct = round((nikkei_change / nikkei_prev) * 100, 2) if nikkei_prev else 0
-
-    if topix_close is not None and len(topix_close) > 0:
-        topix_current = round(float(topix_close.iloc[-1]), 2)
-        topix_prev = round(float(topix_close.iloc[-2]), 2) if len(topix_close) > 1 else topix_current
-        topix_change = round(topix_current - topix_prev, 2)
-        topix_change_pct = round((topix_change / topix_prev) * 100, 2) if topix_prev else 0
-    else:
-        topix_current = 0
-        topix_prev = 0
-        topix_change = 0
-        topix_change_pct = 0
-        errors.append("TOPIX連動ETF: データ取得失敗")
-
     now = now_jst()
 
     data = {
@@ -558,18 +521,6 @@ def main():
             "score": overall,
             "label": score_label(overall),
             **build_history(timeline, trading_day),
-        },
-        "market": {
-            "nikkei225": {
-                "value": nikkei_current,
-                "change": nikkei_change,
-                "change_pct": nikkei_change_pct
-            },
-            "topix_etf": {
-                "value": topix_current,
-                "change": topix_change,
-                "change_pct": topix_change_pct
-            }
         },
         "indicators": indicator_results,
         "timeline_basis": TIMELINE_BASIS,
