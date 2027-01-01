@@ -51,5 +51,6 @@ npm run lint
 ## 正規ドメインの注意
 
 サイトの住所は `src/lib/site.ts` にまとめている。構造化データ・sitemap・canonical はこの値を読む。
-`public/fear-greed/index.html` だけは Next を通らないので、同じ住所を直接書いている（4 か所）。
+`public/fear-greed/index.html` だけは Next を通らないので、ビルドのときに `scripts/apply-site-url.mjs` が書き換える。
+新しいドメインへ移すときは、Vercel の環境変数 `NEXT_PUBLIC_SITE_URL` を入れて公開し直す。
 新しくURLを書く場合は `SITE_URL` を使い、必ず www 付きにすること。

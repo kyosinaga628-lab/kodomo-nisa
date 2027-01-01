@@ -1,5 +1,5 @@
 import { MetadataRoute } from 'next'
-import { SITE_URL } from '@/lib/site';
+import { HAS_MOVED, SITE_URL } from '@/lib/site';
 
 export const dynamic = 'force-static';
 
@@ -11,6 +11,6 @@ export default function robots(): MetadataRoute.Robots {
             disallow: ['/api/', '/admin/'],
         },
         // 一覧ページのサイトマップと分けるため、新しいドメインではこの名前で見せる（enepen の vercel.json）
-        sitemap: `${SITE_URL}/sitemap-kodomo-nisa.xml`,
+        sitemap: `${SITE_URL}${HAS_MOVED ? '/sitemap-kodomo-nisa.xml' : '/sitemap.xml'}`,
     };
 }
