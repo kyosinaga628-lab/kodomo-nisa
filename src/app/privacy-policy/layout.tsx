@@ -1,5 +1,6 @@
 import { Metadata } from "next";
 import { OG_IMAGE } from "@/lib/seo";
+import { SITE_URL } from "@/lib/site";
 
 export const metadata: Metadata = {
     title: "プライバシーポリシー",
@@ -10,7 +11,7 @@ export const metadata: Metadata = {
     openGraph: {
         title: "プライバシーポリシー | こどもNISA研究所",
         description: "こどもNISA研究所のプライバシーポリシー。",
-        url: "https://www.kodomo-nisa.jp/privacy-policy",
+        url: `${SITE_URL}/privacy-policy`,
         type: "website",
         images: [OG_IMAGE],
     },

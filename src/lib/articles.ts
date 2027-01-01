@@ -1,5 +1,7 @@
 // 記事データの型定義と構造化データ対応
 
+import { SITE_URL } from "@/lib/site";
+
 export interface Article {
     id: number;
     slug: string;
@@ -1136,15 +1138,13 @@ export const articles: Article[] = [
 ];
 
 // Article Schema（JSON-LD）の生成
-const BASE_URL = "https://www.kodomo-nisa.jp";
-
 export function generateArticleSchema(article: Article) {
     return {
         "@context": "https://schema.org",
         "@type": "Article",
         "headline": article.title,
         "description": article.excerpt,
-        "image": `${BASE_URL}${article.thumbnail ?? "/og-image.png"}`,
+        "image": `${SITE_URL}${article.thumbnail ?? "/og-image.png"}`,
         "datePublished": new Date(article.date.replace(/\./g, '-')).toISOString(),
         "dateModified": new Date((article.dateModified ?? article.date).replace(/\./g, '-')).toISOString(),
         "author": {
@@ -1157,12 +1157,12 @@ export function generateArticleSchema(article: Article) {
             "name": "こどもNISA研究所",
             "logo": {
                 "@type": "ImageObject",
-                "url": `${BASE_URL}/icon-512x512.png`
+                "url": `${SITE_URL}/icon-512x512.png`
             }
         },
         "mainEntityOfPage": {
             "@type": "WebPage",
-            "@id": `${BASE_URL}/policy-curation/${article.slug}`
+            "@id": `${SITE_URL}/policy-curation/${article.slug}`
         }
     };
 }

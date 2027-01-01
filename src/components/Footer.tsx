@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ExternalIcon, LogoMark } from "@/components/common/ui";
 import { SITE_INFO } from "@/lib/seo";
+import { SITE_HOME_PATH } from "@/lib/site";
 
 const footerLinks = [
     {
@@ -45,7 +46,7 @@ export default function Footer() {
             <div className="container-width py-14 md:py-20">
                 <div className="grid grid-cols-2 lg:grid-cols-[minmax(0,2fr)_repeat(4,minmax(0,1fr))] gap-x-8 gap-y-10">
                     <div className="col-span-2 lg:col-span-1 lg:pr-10">
-                        <Link href="/" className="inline-flex items-center gap-2.5 mb-4">
+                        <Link href={SITE_HOME_PATH} className="inline-flex items-center gap-2.5 mb-4">
                             <LogoMark inverse />
                             <span className="font-serif font-semibold text-[1.1875rem] text-white">こどもNISA研究所</span>
                         </Link>

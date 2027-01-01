@@ -1,5 +1,6 @@
 import { Metadata } from "next";
 import { OG_IMAGE } from "@/lib/seo";
+import { SITE_URL } from "@/lib/site";
 
 export const metadata: Metadata = {
     title: "教育資金ギフト",
@@ -10,7 +11,7 @@ export const metadata: Metadata = {
     openGraph: {
         title: "教育資金ギフト | こどもNISA研究所",
         description: "シミュレーション結果とメッセージをPDFにまとめてプレゼント。",
-        url: "https://www.kodomo-nisa.jp/education-gift",
+        url: `${SITE_URL}/education-gift`,
         type: "website",
         images: [OG_IMAGE],
     },

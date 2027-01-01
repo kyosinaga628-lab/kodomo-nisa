@@ -1,16 +1,17 @@
 import { MetadataRoute } from 'next'
 import { articles } from '@/lib/articles';
+import { SITE_HOME_URL, SITE_URL } from '@/lib/site';
 
 export const dynamic = 'force-static';
 
 export default function sitemap(): MetadataRoute.Sitemap {
-    const baseUrl = 'https://www.kodomo-nisa.jp';
+    const baseUrl = SITE_URL;
     const lastModified = new Date();
 
     // メインページ
     const mainPages = [
         {
-            url: baseUrl,
+            url: SITE_HOME_URL,
             lastModified,
             changeFrequency: 'weekly' as const,
             priority: 1.0,
@@ -64,7 +65,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
             priority: 0.2,
         },
         {
-            url: `${baseUrl}/fear-greed/`,
+            url: `${baseUrl}/fear-greed`,
             lastModified,
             changeFrequency: 'daily' as const,
             priority: 0.8,

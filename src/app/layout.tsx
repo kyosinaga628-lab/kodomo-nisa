@@ -7,6 +7,7 @@ import Footer from "@/components/Footer";
 import ScrollToTop from "@/components/common/ScrollToTop";
 import ConditionalLayout from "@/components/ConditionalLayout";
 import { generateOrganizationSchema, OG_IMAGE } from "@/lib/seo";
+import { SITE_HOME_PATH, SITE_HOME_URL, SITE_URL } from "@/lib/site";
 
 const notoSans = Noto_Sans_JP({
   variable: "--font-noto-sans",
@@ -22,8 +23,6 @@ const notoSerif = Noto_Serif_JP({
   display: "swap",
 });
 
-const BASE_URL = "https://www.kodomo-nisa.jp";
-
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
@@ -32,7 +31,7 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
-  metadataBase: new URL(BASE_URL),
+  metadataBase: new URL(SITE_URL),
   title: {
     default: "こども（子供）NISA研究所 | 子どもの未来のための資産形成シミュレーター",
     template: "%s | こども（子供）NISA研究所",
@@ -49,12 +48,12 @@ export const metadata: Metadata = {
     telephone: false,
   },
   alternates: {
-    canonical: "/",
+    canonical: SITE_HOME_PATH,
   },
   openGraph: {
     title: "こども（子供）NISA研究所 | 子どもの未来のための資産形成シミュレーター",
     description: "2027年1月開始のこども（子供）NISA制度を徹底解説。シミュレーターで0歳〜17歳のお子様の将来資産を可視化。何歳でいくら貯まる？",
-    url: BASE_URL,
+    url: SITE_HOME_URL,
     siteName: "こどもNISA研究所",
     type: "website",
     locale: "ja_JP",

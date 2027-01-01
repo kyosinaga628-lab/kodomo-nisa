@@ -3,7 +3,7 @@ import { Resend } from "resend";
 
 // 送信元・送信先は環境変数で上書き可能。
 // 注意: onboarding@resend.dev（Resendのテスト用ドメイン）からは、Resendアカウント登録メールアドレス宛てにしか送れない。
-// 独自ドメインを Resend で認証したら CONTACT_FROM_EMAIL を "こどもNISA研究所 <info@kodomo-nisa.jp>" などに変更する。
+// 独自ドメインを Resend で認証したら CONTACT_FROM_EMAIL を "こどもNISA研究所 <info@新しいドメイン>" などに変更する。
 const DEFAULT_FROM = "こどもNISA研究所 <onboarding@resend.dev>";
 const DEFAULT_TO = "enepen789@gmail.com";
 

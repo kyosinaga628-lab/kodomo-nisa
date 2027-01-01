@@ -1,5 +1,6 @@
 import type { CSSProperties, ReactNode } from "react";
 import { SimulationResult, formatCurrency, KODOMO_NISA_INFO } from "@/lib/calculator";
+import { SITE_HOME_URL } from "@/lib/site";
 
 // PDF本体。html2canvas は Tailwind 4 の色関数（oklch / lab）を解釈できず例外になるため、
 // このファイル内は className を使わず、HEX のインラインスタイルだけで組む。
@@ -159,7 +160,7 @@ function Page({ number, total, children }: { number: number; total: number; chil
         >
             <div style={{ flex: 1, display: "flex", flexDirection: "column" }}>{children}</div>
             <div style={{ marginTop: 32, paddingTop: 10, borderTop: `1px solid ${COLOR.line}`, display: "flex", justifyContent: "space-between", fontSize: 11.5, color: COLOR.muted }}>
-                <span>こどもNISA研究所　https://www.kodomo-nisa.jp</span>
+                <span>こどもNISA研究所　{SITE_HOME_URL}</span>
                 <span>{number} / {total}</span>
             </div>
         </section>

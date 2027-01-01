@@ -1,5 +1,6 @@
 import { Metadata } from "next";
 import { OG_IMAGE } from "@/lib/seo";
+import { SITE_URL } from "@/lib/site";
 
 export const metadata: Metadata = {
     title: "こどもNISAとは",
@@ -10,7 +11,7 @@ export const metadata: Metadata = {
     openGraph: {
         title: "こどもNISAとは | 制度の概要を詳しく解説",
         description: "2027年1月開始（確定）のこどもNISA制度を詳しく解説。年間60万円・最大600万円の非課税投資の仕組みを説明。",
-        url: "https://www.kodomo-nisa.jp/guide",
+        url: `${SITE_URL}/guide`,
         type: "article",
         images: [OG_IMAGE],
     },

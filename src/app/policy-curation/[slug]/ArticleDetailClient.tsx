@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Article, generateArticleSchema } from "@/lib/articles";
 import { ArrowIcon } from "@/components/common/ui";
+import { SITE_HOME_PATH } from "@/lib/site";
 
 export default function ArticleDetailClient({ article }: { article: Article }) {
     const schema = generateArticleSchema(article);
@@ -17,7 +18,7 @@ export default function ArticleDetailClient({ article }: { article: Article }) {
                 <article className="container-width !max-w-[48rem]">
                     {/* Breadcrumb */}
                     <nav className="flex flex-wrap items-center gap-2 note mb-6 md:mb-8" aria-label="パンくずリスト">
-                        <Link href="/" className="hover:text-[var(--color-royal-blue)] hover:underline underline-offset-2">ホーム</Link>
+                        <Link href={SITE_HOME_PATH} className="hover:text-[var(--color-royal-blue)] hover:underline underline-offset-2">ホーム</Link>
                         <span aria-hidden="true">/</span>
                         <Link href="/policy-curation" className="hover:text-[var(--color-royal-blue)] hover:underline underline-offset-2">記事・ガイド</Link>
                         <span aria-hidden="true">/</span>

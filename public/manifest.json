@@ -2,7 +2,7 @@
     "name": "こどもNISA研究所",
     "short_name": "こどもNISA",
     "description": "こどもNISA制度を徹底解説。シミュレーターで将来の資産を可視化。",
-    "start_url": "/",
+    "start_url": "/kodomo-nisa",
     "display": "standalone",
     "background_color": "#FAF9F5",
     "theme_color": "#14283F",

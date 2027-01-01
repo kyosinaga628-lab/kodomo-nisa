@@ -35,9 +35,12 @@ for ordinary verification.
 
 Next.js 16 App Router + TypeScript + Tailwind 4 + framer-motion. Japanese-language informational site
 about こどもNISA (a tax-free child investment account starting 2027-01). Production is **Vercel,
-auto-deploying from `main`**; `https://www.kodomo-nisa.jp` (www-only) is hardcoded in
-[layout.tsx](src/app/layout.tsx), [sitemap.ts](src/app/sitemap.ts), [robots.ts](src/app/robots.ts),
-[seo.ts](src/lib/seo.ts) and every per-route `layout.tsx`. Any new hardcoded URL must keep the `www.`.
+auto-deploying from `main`**. The site address lives only in [site.ts](src/lib/site.ts) (`SITE_URL`, www-only);
+import it instead of hardcoding a URL. The one exception is [index.html](public/fear-greed/index.html) of the
+static Fear & Greed app, which [apply-site-url.mjs](scripts/apply-site-url.mjs) rewrites during `npm run build`.
+Setting `NEXT_PUBLIC_SITE_URL` in Vercel moves the whole site: the new domain's `/` belongs to the portal (the
+`enepen` repo, which proxies every path it lacks to this project), this site's home becomes `/kodomo-nisa`, and
+[next.config.ts](next.config.ts) redirects the old hosts. Without the variable nothing changes.
 
 ### Content is TypeScript data modules, not a CMS
 

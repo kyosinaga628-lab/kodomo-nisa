@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { articles, generateArticleSchema } from "@/lib/articles";
-import { OG_IMAGE, SITE_INFO } from "@/lib/seo";
+import { OG_IMAGE } from "@/lib/seo";
+import { SITE_URL } from "@/lib/site";
 import ArticleDetailClient from "./ArticleDetailClient";
 
 // Generate static params for export
@@ -34,7 +35,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
         openGraph: {
             title: article.title,
             description: article.excerpt,
-            url: `${SITE_INFO.url}${path}`,
+            url: `${SITE_URL}${path}`,
             type: "article",
             publishedTime: schema.datePublished,
             modifiedTime: schema.dateModified,

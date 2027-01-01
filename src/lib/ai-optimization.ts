@@ -1,6 +1,8 @@
 // AI Search Agent Optimization Utilities
 // LLM最適化のための構造化データとメタデータ生成
 
+import { SITE_URL } from "@/lib/site";
+
 // シミュレーター計算根拠のメタデータ
 export const CALCULATOR_METADATA = {
     name: "こどもNISAシミュレーター",
@@ -262,7 +264,7 @@ export function generateArticleSchemaForAI(articleData: {
             "name": "こどもNISA研究所",
             "logo": {
                 "@type": "ImageObject",
-                "url": "https://www.kodomo-nisa.jp/icon-512x512.png"
+                "url": `${SITE_URL}/icon-512x512.png`
             }
         },
         "mainEntityOfPage": {
