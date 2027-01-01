@@ -4,9 +4,9 @@ import { HAS_MOVED, MOVED_HOME_PATH, OLD_HOSTS, SITE_HOME_URL, SITE_URL } from '
 
 const isExport = process.env.NEXT_EXPORT === 'true';
 
-// 当日は false（307）で 22 ページを確かめ、問題がなければ true（308）にする。
-// 308 はブラウザに記憶され、間違えたときに直しにくい。
-const REDIRECT_IS_PERMANENT = false;
+// 2027-01-01 に 307 で 22 ページが届くのを確かめ、恒久の転送（308）に切り替えた。
+// 308 はブラウザに記憶されるので、行き先を変えるときは注意する。
+const REDIRECT_IS_PERMANENT = true;
 
 // 確認用の公開では、ブランチの住所（…-git-…vercel.app）を古いドメインに見立てて転送を試せる。
 // ページそのものは、公開ごとの住所で見る。
